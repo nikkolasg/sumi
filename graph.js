@@ -967,11 +967,12 @@
     ] },
     { id: 'trustees', kick: 'Goal 2, private: the trustees', section: 'new', name: 'The trustees', views: ['setup-2', 'count-2'], screens: [
       { t: 'Keep each trustee isolated', p: 'Only sums are decrypted, and that needs keys. Today all key holders must join one key ceremony, over a channel between them.', m: 'Each trustee makes its own key for the round, alone: no key ceremony, no trusted setup, no message between trustees. Each fetches the ballots from observers and accepts no connection. It publishes its total at its own web address.', c: 'The price: a ballot holds a share for each trustee, about 100 bytes per trustee and question.', fig: 'isolatedPlay', deeper: ['setup-2'] },
-      { t: 'Decrypt only sums, never a single vote', p: 'Each trustee now holds a key. A trustee that decrypts one ballot learns one vote.', m: 'Each trustee adds up the encrypted ballots for it, decrypts only that total and publishes it with a proof.', fig: 'countPlay', deeper: ['count-2'] },
-      { t: 'Make the sum public, and tie each total to it', p: 'Each trustee publishes its own total, so each total must be right. A trustee could publish a false total, or the total of a different set of ballots.', m: 'Anyone recomputes the encrypted sum from the public list. Each total comes with a decryption proof for exactly that sum.', c: 'The price: to check, a party needs every counted ballot, so the ballots must stay available.', fig: 'encCheckPlay', deeper: ['encryption-2'] }
+      { t: 'Decrypt only sums, never a single vote', p: 'Each trustee now holds a key. A trustee that decrypts one ballot learns one vote.', m: 'Each trustee adds up the encrypted ballots for it, decrypts only that total and publishes it with a proof.', fig: 'countPlay', deeper: ['count-2'] }
     ] },
-    { id: 'result', kick: 'Goal 3, verifiable: the result', section: 'new', name: 'The result', views: ['result-2'], screens: [
-      { t: 'Let anyone compute the result', p: 'The third promise: anyone checks each step. Each ballot and each total is public and carries a proof. Yet if one party combines the totals, everyone must trust it, and its absence stops the vote.', m: 'Any party takes T valid totals and computes the result. An absent trustee changes nothing.', fig: 'resultPlay', deeper: ['result-2'] }
+    { id: 'result', kick: 'Goal 3, verifiable: the checks', section: 'new', name: 'Verifiable', views: ['result-2'], screens: [
+      { t: 'Check each step, from the ballot to the result', p: 'The third promise: anyone checks each step. A step that only one party can check must be trusted.', m: 'Three steps carry a proof. Each ballot uses verifiable encryption: its proof shows that the encrypted vote is well formed. Each trustee total is an intermediate result with a decryption proof. The final result follows from these totals.', fig: 'verifyPlay' },
+      { t: 'Make the sum public, and tie each total to it', p: 'Each trustee publishes its own total, so each total must be right. A trustee could publish a false total, or the total of a different set of ballots.', m: 'Anyone recomputes the encrypted sum from the public list. Each total comes with a decryption proof for exactly that sum.', c: 'The price: to check, a party needs every counted ballot, so the ballots must stay available.', fig: 'encCheckPlay', deeper: ['encryption-2'] },
+      { t: 'Let anyone compute the result', p: 'Each total is now public and checked. Yet if one party combines the totals, everyone must trust it, and its absence stops the vote.', m: 'Any party takes T valid totals and computes the result. An absent trustee changes nothing.', fig: 'resultPlay', deeper: ['result-2'] }
     ] },
     { id: 'pq', kick: 'Goal 4, post-quantum', section: 'new', name: 'Post-quantum', views: [], screens: [
       { t: 'Use only post-quantum methods for what is recorded', fig: 'pqPlay', p: 'The fourth promise: a vote recorded today stays closed. Yet a quantum computer can later open a curve encryption.', m: 'Votes use a lattice encryption, the proofs rest on hashes, and the records on Zcash carry a post-quantum signature. Only the authentication proof stays classical, like the keys of Zcash notes.', c: 'The price: post-quantum proofs are large, about 200 kB for each ballot.' , deeper: ['goals-3'] }
@@ -1025,7 +1026,7 @@
   var alias = {
     'today-1': 'today', 'goals-1': 'goals', 'roles-1': 'roles', 'setup-1': 'trustees', 'ballot-1': 'ballot',
     'encryption-1': 'encryption', 'plugin-1': 'auth', 'cast-1': 'cast', 'receipts-1': 'board#2', 'close-1': 'agree',
-    'count-1': 'trustees#2', 'result-1': 'result', 'trust-1': 'trust', 'status-1': 'status'
+    'count-1': 'trustees#2', 'result-1': 'result#3', 'trust-1': 'trust', 'status-1': 'status'
   };
 
   /* The glossary: terms that a reader could not guess. The first use on a screen opens a short

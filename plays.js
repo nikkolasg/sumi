@@ -829,6 +829,23 @@
   };
 
   /* ---------------------------------------------------------- the result */
+  /* ---------------------------------------------------------- verifiable: the three checked steps */
+  D.verifyPlay = function (host) {
+    var s = '';
+    s += K('bal', 1, box(20, 72, 130, 56, 'Ballot', 'vote and proof') + check(85, 152, 1, false) + lab(85, 176, 'verifiable encryption', 'good', 'middle'));
+    s += K('tot', 2, arrow(150, 100, 218, 100, 'soft') + [24, 80, 136].map(function (y, i) { return box(220, y, 130, 40, 'Total of trustee ' + ['1', '2', 'N'][i]); }).join('') +
+      check(285, 196, 2, false) + lab(285, 220, 'a decryption proof each', 'good', 'middle'));
+    s += K('res', 3, arrow(350, 100, 418, 100, 'soft') + box(420, 72, 150, 56, 'Result', 'for each option', 'ink') + check(495, 152, 3, false) + lab(495, 176, 'anyone recomputes it', 'good', 'middle'));
+    player(host, {
+      w: 600, h: 230, label: 'Three checked steps: each ballot, each trustee total, and the final result.', scene: s,
+      steps: [
+        { cap: 'Each ballot carries a proof that its encryption is correct.', at: 85, focus: ['bal'] },
+        { cap: 'Each trustee total is an intermediate result with a decryption proof.', at: 285, focus: ['bal', 'tot'] },
+        { cap: 'Anyone combines the checked totals into the final result.', at: 495, focus: ['tot', 'res'] }
+      ]
+    });
+  };
+
   D.resultPlay = function (host) {
     var s = '', T = {}, mv = [], i, n = 0;
     for (i = 0; i < 5; i++) {
