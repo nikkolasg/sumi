@@ -802,23 +802,34 @@
   };
 
   /* ---------------------------------------------------------- what we still trust */
-  D.trustPlay = function (host) {
+  D.trustClerks = function (host) {
     var s = '', i;
-    s += K('cl', 1, lab(20, 26, 'Clerks', 'ink') + [0, 1, 2, 3, 4].map(function (i) { return '<circle class="who r-clerk-c" cx="' + (40 + i * 44) + '" cy="70" r="16"/>'; }).join(''));
-    s += K('tr', 3, lab(340, 26, 'Trustees', 'ink') + [0, 1, 2, 3, 4].map(function (i) { return '<circle class="who r-trustee-c" cx="' + (360 + i * 44) + '" cy="70" r="16"/>'; }).join(''));
+    s += K('cl', 1, lab(20, 26, 'Clerks', 'ink') + [0, 1, 2, 3, 4].map(function (i) { return '<circle class="who r-clerk-c" cx="' + (60 + i * 60) + '" cy="70" r="18"/>'; }).join(''));
     for (i = 0; i < 3; i++) {
-      s += '<circle class="hl ok" data-in="1" data-out="2" cx="' + (40 + i * 44) + '" cy="70" r="21"/>';
-      s += '<circle class="hl no" data-in="2" cx="' + (40 + i * 44) + '" cy="70" r="21"/>';
-      if (i < 2) s += '<circle class="hl gold" data-in="3" data-out="4" cx="' + (360 + i * 44) + '" cy="70" r="21"/>';
-      s += '<circle class="hl no" data-in="4" cx="' + (360 + i * 44) + '" cy="70" r="21"/>';
+      s += '<circle class="hl ok" data-in="1" data-out="2" cx="' + (60 + i * 60) + '" cy="70" r="24"/>';
+      s += '<circle class="hl no" data-in="2" cx="' + (60 + i * 60) + '" cy="70" r="24"/>';
     }
     player(host, {
-      w: 600, h: 110, label: 'A majority of the clerks must be honest. Fewer than T trustees may work together.', scene: s,
+      w: 600, h: 110, label: 'A majority of the clerks must be honest for inclusion and availability.', scene: s,
       steps: [
-        { cap: 'With an honest majority of clerks, every valid ballot counts.', at: 128, focus: ['cl'] },
-        { cap: 'A dishonest majority can leave a ballot out, but not read or change it.', at: 200, focus: ['cl'] },
-        { cap: 'Fewer than T trustees together learn nothing. Here T is 3.', at: 450, focus: ['tr'] },
-        { cap: 'Three trustees together could read each ballot, but not change the result.', at: 420, focus: ['tr'] }
+        { cap: 'With an honest majority of clerks, every valid ballot counts.', at: 180, focus: ['cl'] },
+        { cap: 'A dishonest majority can leave a ballot out, but not read or change it.', at: 240, focus: ['cl'] }
+      ]
+    });
+  };
+
+  D.trustTrustees = function (host) {
+    var s = '', i;
+    s += K('tr', 1, lab(20, 26, 'Trustees', 'ink') + [0, 1, 2, 3, 4].map(function (i) { return '<circle class="who r-trustee-c" cx="' + (60 + i * 60) + '" cy="70" r="18"/>'; }).join(''));
+    for (i = 0; i < 3; i++) {
+      if (i < 2) s += '<circle class="hl gold" data-in="1" data-out="2" cx="' + (60 + i * 60) + '" cy="70" r="24"/>';
+      s += '<circle class="hl no" data-in="2" cx="' + (60 + i * 60) + '" cy="70" r="24"/>';
+    }
+    player(host, {
+      w: 600, h: 110, label: 'Fewer than T trustees may work together. No trustee can change the result.', scene: s,
+      steps: [
+        { cap: 'Fewer than T trustees together learn nothing. Here T is 3.', at: 180, focus: ['tr'] },
+        { cap: 'Three trustees together could read each ballot, but not change the result.', at: 240, focus: ['tr'] }
       ]
     });
   };
