@@ -202,7 +202,8 @@
     var cls = 'screen ' + sc.kind + (s.front ? ' front' : '') + (s.p ? ' pm' : '') + (hasFig ? ' has-fig' : '') + (s.big ? ' big' : '') + (s.table ? ' has-table' : '') + (!hasFig && !s.big && !s.table ? ' text' : '') + (dir ? ' in-' + dir : '');
     h += '<section class="' + cls + '" aria-labelledby="title">';
     h += '<div class="scr-t">';
-    if (sc.kind === 'story' && sc.i === 0) {
+    // The kicker names the subject on every screen of the concept.
+    if (sc.kind === 'story') {
       var kc = G.concepts.filter(function (c) { return c.id === sc.concept; })[0];
       if (kc && kc.kick) h += '<p class="kick">' + esc(kc.kick) + '</p>';
     }
