@@ -358,8 +358,9 @@
     var g = [
       ['1. Censorship resistant', 'decentralized', 'Many independent parties carry ballots.', 'No single one can keep a ballot out.'],
       ['2. Private', '', 'No party sees a choice', 'or a weight.'],
-      ['3. Post-quantum', '', 'A vote recorded today stays closed', 'against a quantum computer.'],
-      ['4. Modular', '', 'The rule for who may vote can change,', 'and the rest stays the same.']
+      ['3. Verifiable', '', 'Anyone checks each step,', 'from each ballot to the result.'],
+      ['4. Post-quantum', '', 'A vote recorded today stays closed', 'against a quantum computer.'],
+      ['5. Modular', '', 'The rule for who may vote can change,', 'and the rest stays the same.']
     ];
     var s = '';
     g.forEach(function (r, i) {
@@ -367,7 +368,7 @@
       s += K('g' + i, i + 1, box(20, y, 190, 50, r[0], r[1] || '', 'goal') + lab(236, y + 21, r[2], 'ink') + lab(236, y + 39, r[3], 'ink'));
     });
     player(host, {
-      w: 600, h: 276, band: 0, label: 'Four guarantees: censorship resistant, private, post-quantum, modular.',
+      w: 600, h: 342, band: 0, label: 'Five guarantees: censorship resistant, private, verifiable, post-quantum, modular.',
       scene: s,
       steps: g.map(function (r, i) { return { cap: '', focus: ['g' + i], ms: 800 }; })
     });
@@ -553,18 +554,18 @@
     s += K('gap', 2, check(284, 91, 2, true) + check(284, 179, 2, true) + lab(304, 95, 'no channel', 'seal') + lab(304, 183, 'no channel', 'seal'));
     s += K('net', 3, '<rect class="zone" x="8" y="14" width="168" height="242" rx="6"/>' + lab(92, 32, 'observer network', 'ink', 'middle') +
       [56, 120, 184].map(function (y) { return box(26, y, 132, 40, 'Observer', '', 'dash'); }).join('') +
-      Y.map(function (y, i) { return arrow(158, [76, 140, 204][i], 220, y + 23, 'soft'); }).join(''));
+      Y.map(function (y, i) { return arrow(220, y + 23, 160, [76, 140, 204][i], 'soft'); }).join('') + lab(194, 104, 'fetch', '', 'middle'));
     s += K('dom', 4, Y.map(function (y, i) { return box(384, y, 120, 46, 'Own domain', 'total and proof') + arrow(346, y + 23, 382, y + 23, 'soft'); }).join(''));
-    s += K('any', 5, box(526, 112, 66, 46, 'Anyone', 'the result', 'ink') + Y.map(function (y) { return arrow(504, y + 23, 524, 135, 'soft'); }).join(''));
+    s += K('any', 5, box(526, 112, 66, 46, 'Anyone', 'the result', 'ink') + Y.map(function (y) { return arrow(524, 135, 506, y + 23, 'soft'); }).join(''));
     player(host, {
-      w: 600, h: 264, label: 'Each trustee works alone: it reads the ballots from the observer network and publishes its total at its own domain.', scene: s,
+      w: 600, h: 264, label: 'Each trustee works alone: it fetches the ballots from observers, accepts no connection, and publishes its total at its own domain.', scene: s,
       tokens: { k0: { k: 'key', x: 238, y: 47 }, k1: { k: 'key', x: 238, y: 135 }, k2: { k: 'key', x: 238, y: 223 } },
       steps: [
         { cap: 'Each trustee makes its own key for the round, alone.', at: 284, focus: ['tr'], show: ['k0', 'k1', 'k2'] },
         { cap: 'No ceremony, no trusted setup, no message between trustees.', at: 284, focus: ['tr', 'gap'] },
-        { cap: 'Each trustee reads the ballots from the observer network, like any reader.', at: 300, focus: ['net', 'tr'] },
+        { cap: 'Each trustee fetches the ballots from observers. Nothing connects to it.', at: 300, focus: ['net', 'tr'] },
         { cap: 'Each one publishes its total and a proof at its own web address.', at: 300, focus: ['tr', 'dom'] },
-        { cap: 'Anyone collects enough totals and computes the result.', at: 300, focus: ['dom', 'any'] }
+        { cap: 'Anyone fetches enough totals and computes the result.', at: 300, focus: ['dom', 'any'] }
       ]
     });
   };

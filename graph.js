@@ -19,7 +19,7 @@
     { id: 'count', short: 'Count', title: 'The count' },
     { id: 'result', short: 'Result', title: 'The result' },
     { id: 'trust', short: 'Trust', title: 'What we still trust' },
-    { id: 'status', short: 'Status', title: 'Measured and open' }
+    { id: 'status', short: 'Status', title: 'Benchmarks and links' }
   ];
 
   var pages = [
@@ -861,13 +861,10 @@
         ['4 trustees, 6 threads', '3.8 s', '8.2 s', '18.4 s'],
         ['7 trustees, 6 threads', '3.9 s', '8.3 s', '18.5 s']
       ] } },
-      { table: { head: ['Part of a ballot', '4 trustees', '7 trustees'], rows: [
-        ['Round, tag and hidden weight', '96 bytes', '96 bytes'],
-        ['Authentication part', '113,661 bytes', '113,661 bytes'],
-        ['u', '12,288 bytes', '12,288 bytes'],
-        ['x', '384 bytes', '672 bytes'],
-        ['Vote proof', '87,360 bytes', '88,626 bytes'],
-        ['Ballot', '213,789 bytes', '215,343 bytes']
+      { table: { head: ['Size of a ballot', '4 trustees', '7 trustees'], rows: [
+        ['Ballot in total', '214 kB', '215 kB'],
+        ['Authentication part', '114 kB', '114 kB'],
+        ['Vote part: the encrypted vote and its proof', '100 kB', '102 kB']
       ] } },
       'A verifier checks one ballot in about 0.42 seconds on 1 thread. The vote proof alone takes 0.21 seconds on 6 threads.',
       { h: 'Not covered' },
@@ -879,53 +876,40 @@
         'A written proof of zero knowledge. Both proofs are masked, and tests check this.'
       ] },
       { h: 'The proof system' },
-      'Two proof systems are options: Hinoki and leanVM. Both use hashes only. The measurement runs on Hinoki, an extension of the halo2 prover.',
-      'The hash of Sumi depends on this choice. The candidates are BLAKE2b, BLAKE3 and Keccak-256. No value of the rest of the system uses an algebraic hash.'
+      'The proof system is a [[https://github.com/nikkolasg/halo2/tree/hinoki-recursion-showcase|fork of Hinoki]]. [[https://github.com/zcash/halo2/pull/1021|Hinoki]] is a prover for halo2 that uses hashes only. The fork proves circuits full of hashes, and recursion, much more efficiently. The measurement runs on the fork.',
+      'The candidates for its hash are BLAKE2b, BLAKE3 and Keccak-256. No value of the rest of the system uses an algebraic hash.'
     ],
     src: 'Experiment report, sections 6.3 and 9. Talk slides "The open part: the proof system" and "The parameters of the design". Draft 1, section 1.'
   },
   {
-    id: 'status-3', subject: 'status', level: 3, short: 'choices',
-    title: 'Choices that remain, part by part',
-    gist: 'Some parts of the system have several options. Here they are, part by part.',
+    id: 'status-3', subject: 'status', level: 3, short: 'parameters',
+    title: 'The parameters in the ZIPs',
+    gist: 'The ZIPs give a value to each parameter. Here are the main values, and the values that wait for a review.',
     needs: ['status-2'],
     wide: true,
     body: [
-      { h: 'Encryption and proofs' },
+      { table: { head: ['Parameter', 'Value in the ZIPs'], rows: [
+        ['Number of clerks', '5, from 3 to 64'],
+        ['Ballots in one batch root', '1 for a first round'],
+        ['Longest wait before a batch root', '24 blocks, about 10 minutes'],
+        ['Delay before the certificates', '24 blocks, about 10 minutes'],
+        ['Window for the certificates', '48 blocks, about 20 minutes'],
+        ['Confirmations', '24 blocks, about 10 minutes'],
+        ['Deadline for the totals of the trustees', '3,456 blocks, about 24 hours'],
+        ['Time that a clerk keeps the ballots', '103,680 blocks, about 30 days'],
+        ['Amount of an open entry', '100 zatoshis'],
+        ['How far below the tip the snapshot is', '100 blocks'],
+        ['Key exchange of the network', 'TLS 1.3 with X25519MLKEM768']
+      ] } },
+      { h: 'Values that wait for a review' },
       { ul: [
-        'The proof system: Hinoki or leanVM, and its hash: BLAKE2b, BLAKE3 or Keccak-256.',
-        'The final parameter set of the encryption.',
-        'The proof of a product of ring elements: a hash inside the circuit, or a step of the proof system.',
-        'The parameters of the key signature for this ring and modulus.',
-        'A way to hide an exact large weight from T trustees that work together.'
+        'The parameters of the lattice encryption and of the shares.',
+        'The hash, SHA3-256, which the proof system must prove at a low cost.',
+        'The key signature on the ring of the encryption.',
+        'The verifying keys of the circuits.',
+        'The hash of the trees of the coinholder module.'
       ] },
-      { h: 'The log on Zcash' },
-      { ul: [
-        'The byte layout of a record and the size limit of its data output.',
-        'The amount that an open entry pays to the round address.',
-        'How a light client checks that a transaction is in the chain.'
-      ] },
-      { h: 'The board' },
-      { ul: [
-        'The number of clerks, and who selects them.',
-        'The values of X and Y, the close delay, the certificate window and the confirmations.',
-        'Whether a clerk writes a last batch root a fixed number of blocks before the round ends.',
-        'Whether a node passes on a repeated ballot with a known tag, and the limits against a flood.',
-        'How a clerk joins or leaves during a round.'
-      ] },
-      { h: 'The trustees' },
-      { ul: [
-        'The number of trustees and the value of f.',
-        'Whether the operator of a trustee may also run a clerk.',
-        'The time limits for a total and for the deletion of a key.'
-      ] },
-      { h: 'The coinholder module' },
-      { ul: [
-        'The hash of the tree of spent nullifiers: Poseidon or a different hash.',
-        'How a hardware wallet signs the hidden weight.',
-        'How far below the tip of the chain the snapshot is.',
-        'The list of padded counts of the private queries.'
-      ] }
+      '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-0-index.md#open-parameters-of-the-whole-set|The index of the ZIPs]] lists every parameter, with its value and its reason.'
     ]
   }
   ];
@@ -938,15 +922,14 @@
   var sections = [
     { id: 'front', name: 'Sumi', hidden: true },
     { id: 'today', name: 'The vote today' },
-    { id: 'new', name: 'The new vote' },
-    { id: 'stands', name: 'Where it stands' }
+    { id: 'new', name: 'The new vote' }
   ];
 
   var concepts = [
     { id: 'sumi', section: 'front', name: 'Sumi', views: [], screens: [
       { t: 'Sumi: a post-quantum, censorship-resistant voting system built on Zcash', front: true,
-        x: ['Zcash coin holders vote in one step, and Zcash itself is the board.'],
-        list: ['No party can keep a vote out: the wallet sends the same ballot to several independent parties.', 'Each choice stays secret, unlike today: no single vote is ever decrypted, and the record stays secret against a quantum computer.', 'The vote lives on Zcash: Zcash is the board, so no new chain and no validators can censor it.', 'Trustees work alone: no key ceremony, no trusted setup. Anyone checks the result.'],
+        x: ['Zcash coin holders vote in one step.', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-0-index.md|Specifications]] · [[https://github.com/nikkolasg/halo2/tree/hinoki-recursion-showcase|Proof system: a fork of Hinoki]] · Implementation: work in progress'],
+        list: ['No party can keep a vote out: the wallet sends the same ballot to several independent parties.', 'Each choice stays secret, unlike today: no single vote is ever decrypted, and the encryption is post-quantum.', 'The vote lives on Zcash: Zcash is the board, so no new chain and no validators can censor it.', 'Trustees work alone: no key ceremony, no trusted setup. Anyone checks the result.'],
         fig: 'frontPlay' }
     ] },
     { id: 'today', kick: 'The vote today', section: 'today', name: 'How it works today', views: ['today-2'], screens: [
@@ -954,7 +937,7 @@
       { t: 'What is wrong with it', x: ['One group holds every power over the vote, and no voter can check it.'], olist: ['A vote can be left out: the key holders decide what enters.', 'No separation of duties: one group runs every part.', 'Operators see each choice, so they can drop the votes for one option.', 'Key holders need long-term identities, and nothing is post-quantum.', 'Nobody can check the authorization: one party computes who may vote.', 'Each round needs a joint key ceremony; seven can open any vote.'], fig: 'weakPlay', deeper: ['today-2'] }
     ] },
     { id: 'goals', kick: 'The guarantees', section: 'new', name: 'Guarantees', views: ['goals-2'], screens: [
-      { t: 'What the system guarantees', x: ['Against a group that holds every power, the new vote keeps four promises. After the parties and the ballot, each promise has its own part.'], list: ['[[cast|Censorship resistant]]: no party can keep a ballot out.', '[[encryption|Private]]: no party sees a choice or a weight.', '[[pq|Post-quantum]]: a vote recorded today stays closed against a quantum computer.', '[[auth|Modular]]: the rule for who may vote can change, and the rest stays the same.'], fig: 'goalsPlay', deeper: ['goals-2'] }
+      { t: 'What the system guarantees', x: ['Against a group that holds every power, the new vote keeps five promises. After the parties and the ballot, each promise has its own part.'], list: ['[[cast|Censorship resistant]]: no party can keep a ballot out.', '[[encryption|Private]]: no party sees a choice or a weight.', '[[result|Verifiable]]: anyone checks each step, from each ballot to the result.', '[[pq|Post-quantum]]: a vote recorded today stays closed against a quantum computer.', '[[auth|Modular]]: the rule for who may vote can change, and the rest stays the same.'], fig: 'goalsPlay', deeper: ['goals-2'] }
     ] },
     { id: 'roles', kick: 'The parties', section: 'new', name: 'The parties', views: ['roles-2'], screens: [
       { t: 'Separate the roles', big: true, p: 'Each promise depends on who holds what. A party with both the ballots and the key that opens them can leave a vote out and read the others.', m: 'Four parties share the work. Clerks hold the ballots and no key. Trustees hold the keys, never meet a voter and never open a single vote.' },
@@ -983,30 +966,28 @@
       { t: 'Add up the votes while they are encrypted', p: 'The second promise: no party sees a choice or a weight. Today the weight is encrypted, but the choice travels in clear text: a carrier reads it, and can drop the votes for one option. Whoever can open a single vote also learns how a person voted.', m: 'The wallet encrypts the choice and the weight together. Each vote is split into shares and encrypted with a lattice encryption. Encrypted votes add up, and only the sum is ever decrypted.', c: 'The price: about 12 kB of ciphertext in each ballot, and one decryption covers at most about a million ballots.', fig: 'encAddPlay' }
     ] },
     { id: 'trustees', kick: 'Goal 2, private: the trustees', section: 'new', name: 'The trustees', views: ['setup-2', 'count-2'], screens: [
-      { t: 'Keep each trustee isolated', p: 'Only sums are decrypted, and that needs keys. Today all key holders must join one key ceremony, over a channel between them.', m: 'Each trustee makes its own key for the round, alone. There is no distributed key generation, no trusted setup and no message between trustees. Each reads the ballots from the observer network and publishes its total at its own web address.', c: 'The price: a ballot holds a share for each trustee, about 100 bytes per trustee and question.', fig: 'isolatedPlay', deeper: ['setup-2'] },
+      { t: 'Keep each trustee isolated', p: 'Only sums are decrypted, and that needs keys. Today all key holders must join one key ceremony, over a channel between them.', m: 'Each trustee makes its own key for the round, alone: no key ceremony, no trusted setup, no message between trustees. Each fetches the ballots from observers and accepts no connection. It publishes its total at its own web address.', c: 'The price: a ballot holds a share for each trustee, about 100 bytes per trustee and question.', fig: 'isolatedPlay', deeper: ['setup-2'] },
       { t: 'Decrypt only sums, never a single vote', p: 'Each trustee now holds a key. A trustee that decrypts one ballot learns one vote.', m: 'Each trustee adds up the encrypted ballots for it, decrypts only that total and publishes it with a proof.', fig: 'countPlay', deeper: ['count-2'] },
       { t: 'Make the sum public, and tie each total to it', p: 'Each trustee publishes its own total, so each total must be right. A trustee could publish a false total, or the total of a different set of ballots.', m: 'Anyone recomputes the encrypted sum from the public list. Each total comes with a decryption proof for exactly that sum.', c: 'The price: to check, a party needs every counted ballot, so the ballots must stay available.', fig: 'encCheckPlay', deeper: ['encryption-2'] }
     ] },
-    { id: 'result', kick: 'Goal 2, private: the result', section: 'new', name: 'The result', views: ['result-2'], screens: [
-      { t: 'Let anyone compute the result', p: 'Each total is now public and checked. If one party combines them into the result, everyone must trust it, and its absence stops the vote.', m: 'Any party takes T valid totals and computes the result. An absent trustee changes nothing.', fig: 'resultPlay', deeper: ['result-2'] }
+    { id: 'result', kick: 'Goal 3, verifiable: the result', section: 'new', name: 'The result', views: ['result-2'], screens: [
+      { t: 'Let anyone compute the result', p: 'The third promise: anyone checks each step. Each ballot and each total is public and carries a proof. Yet if one party combines the totals, everyone must trust it, and its absence stops the vote.', m: 'Any party takes T valid totals and computes the result. An absent trustee changes nothing.', fig: 'resultPlay', deeper: ['result-2'] }
     ] },
-    { id: 'pq', kick: 'Goal 3, post-quantum', section: 'new', name: 'Post-quantum', views: [], screens: [
-      { t: 'Use only post-quantum methods for what is recorded', fig: 'pqPlay', p: 'The third promise: a vote recorded today stays closed. Yet a quantum computer can later open a curve encryption.', m: 'Votes use a lattice encryption, the proofs rest on hashes, and the records on Zcash carry a post-quantum signature. Only the authentication proof stays classical, like the keys of Zcash notes.', c: 'The price: post-quantum proofs are large, about 200 kB for each ballot.' , deeper: ['goals-3'] }
+    { id: 'pq', kick: 'Goal 4, post-quantum', section: 'new', name: 'Post-quantum', views: [], screens: [
+      { t: 'Use only post-quantum methods for what is recorded', fig: 'pqPlay', p: 'The fourth promise: a vote recorded today stays closed. Yet a quantum computer can later open a curve encryption.', m: 'Votes use a lattice encryption, the proofs rest on hashes, and the records on Zcash carry a post-quantum signature. Only the authentication proof stays classical, like the keys of Zcash notes.', c: 'The price: post-quantum proofs are large, about 200 kB for each ballot.' , deeper: ['goals-3'] }
     ] },
-    { id: 'auth', kick: 'Goal 4, modular: authentication', section: 'new', name: 'Authentication', views: ['plugin-2'], screens: [
-      { t: 'Prove the right to vote and vote in the same ballot', p: 'The fourth promise: the rule for who may vote can change. Today the right to vote is a separate registration on the vote chain, so the voter waits and sends a second message.', m: 'There is no registration step. The proof of eligibility travels inside the ballot, next to the encrypted vote.', c: 'The price: each ballot carries two proofs, about 114 kB and 87 kB.', fig: 'authFlow', deeper: ['plugin-2'] },
+    { id: 'auth', kick: 'Goal 5, modular: authentication', section: 'new', name: 'Authentication', views: ['plugin-2'], screens: [
+      { t: 'Prove the right to vote and vote in the same ballot', p: 'The fifth promise: the rule for who may vote can change. Today the right to vote is a separate registration on the vote chain, so the voter waits and sends a second message.', m: 'There is no registration step. The proof of eligibility travels inside the ballot, next to the encrypted vote.', c: 'The price: each ballot carries two proofs, about 114 kB and 87 kB.', fig: 'authFlow', deeper: ['plugin-2'] },
       { t: 'Separate authentication from voting', big: true, p: 'The right to vote is one module of the ballot. If the vote proof reads the voter secret, each new rule for who may vote needs a new vote proof.', m: 'The authentication proof gives two values: an anonymous tag, from the voter secret and the round, and the hidden weight. The vote proof only shows that the voter can open the hidden weight, and that the encrypted vote uses it.', c: 'So the secret can be the key of Zcash notes or an account of a person.', deeper: ['plugin-2'] },
       { t: 'Let each party compute the inputs itself', big: true, p: 'A module also needs public inputs, for coins the set of spent coins. Today nobody can check that set, which decides who may vote.', m: 'Each trustee and each observer computes this set from its own Zcash node, and all get the same value.' }
     ] },
-    { id: 'trust', kick: 'What we trust', section: 'stands', name: 'What we trust', views: ['trust-2'], screens: [
+    { id: 'trust', kick: 'What we trust', section: 'new', name: 'What we trust', views: ['trust-2'], screens: [
       { t: 'What the clerks are trusted for', x: ['The design removes most of the trust of today. Two kinds of trust remain, and they are different.', 'The clerks keep the ballots available. A majority of honest clerks is needed for two things: each valid ballot enters the count, and each counted ballot stays available.', 'A dishonest majority can leave a ballot out or stop the count. It cannot read a vote, change one or forge one. A voter can write its own fingerprint on Zcash as public evidence.'], fig: 'trustClerks', deeper: ['trust-2'] },
       { t: 'What the trustees are trusted for', x: ['The trustees hold the decryption keys. Privacy holds as long as fewer than T of them work together: then no single vote can ever be read.', 'At least T of them must publish their totals, or the result does not exist. No trustee can change the result, because each total carries a proof.', 'The trustees never meet: no channel between them and no trusted setup.'], fig: 'trustTrustees', deeper: ['trust-2'] }
     ] },
-    { id: 'status', kick: 'Measured and open', section: 'stands', name: 'Measured and open', views: ['status-2'], screens: [
+    { id: 'status', kick: 'Benchmarks and links', section: 'new', name: 'Benchmarks and links', views: ['status-2'], screens: [
       { t: 'What is measured', x: ['Last come the costs. On a laptop with 6 threads, a ballot for a wallet with one note takes about 3.8 seconds to make. Each further note adds about 2.2 seconds. A ballot of any size takes about 0.42 seconds to check.'], fig: 'statusPlay', deeper: ['status-2'] },
-      { t: 'Choices that remain', big: true, x: ['Some parts have several options.'], list: ['The proof system: Hinoki or leanVM.', 'The numbers of clerks and trustees.', 'The batch rule of a clerk: X ballots or a time Y.'] },
-      { t: 'Before a first round', big: true, x: ['Two steps come before a first round.'], list: ['The selection of the proof system, and the keys of its circuits.', 'A cryptographic review of the parameters: the encryption, the shares, the noise bound and the hashes.'] },
-      { t: 'The specifications', big: true, x: ['Six Zcash Improvement Proposals specify the system.'], list: ['[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-0-index.md|The index of the documents]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-1-voting-layer.md|1. The ballot, the encryption and the count]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-2-log-on-zcash.md|2. A public log on Zcash]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-3-board.md|3. The board: clerks, observers, certificates]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-4-trustee-operation.md|4. The trustees]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-5-coinholder-plugin.md|5. The authentication of coin holders]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-6-network.md|6. The network]]'] }
+      { t: 'Specifications and code', big: true, x: ['Six [[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-0-index.md|ZIPs]] specify the system. The code is a work in progress.'], list: ['Proofs: a [[https://github.com/nikkolasg/halo2/tree/hinoki-recursion-showcase|fork of Hinoki]] ([[https://hackmd.io/@nikkolasg/r14Qu4OxQe|overview]])', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-1-voting-layer.md|1. The ballot, the encryption and the count]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-2-log-on-zcash.md|2. A public log on Zcash]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-3-board.md|3. The board: clerks, observers, certificates]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-4-trustee-operation.md|4. The trustees]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-5-coinholder-plugin.md|5. The authentication of coin holders]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-6-network.md|6. The network]]'] }
     ] }
   ];
 
@@ -1037,7 +1018,7 @@
     'trust-2': { concept: 'trust', slug: 'leaks', name: 'Who learns what' },
     'trust-3': { concept: 'trust', parent: 'trust-2', slug: 'arguments', name: 'Arguments' },
     'status-2': { concept: 'status', slug: 'numbers', name: 'Measurements' },
-    'status-3': { concept: 'status', parent: 'status-2', slug: 'open', name: 'Choices that remain', title: 'Choices that remain, part by part' }
+    'status-3': { concept: 'status', parent: 'status-2', slug: 'parameters', name: 'Parameters', title: 'The parameters in the ZIPs' }
   };
 
   /* Old page ids that the text still uses, and where they point now. */
