@@ -183,7 +183,7 @@
   function deeperLinks(ids) {
     return ids.filter(function (v) { return chains['v:' + v]; }).map(function (v) {
       var t = chains['v:' + v][0];
-      return '<a class="deeper" href="' + t.route + '" data-go="' + t.key + '"><span class="deeper-t">' + esc(viewTitle(v)) + '</span><span class="deeper-a" aria-hidden="true">&rarr;</span></a>';
+      return '<a class="deeper" href="' + t.route + '" data-go="' + t.key + '"><span class="deeper-t"><span class="deeper-k">More details: </span>' + esc(viewTitle(v)) + '</span><span class="deeper-a" aria-hidden="true">&rarr;</span></a>';
     }).join('');
   }
   function opening(sc) {
