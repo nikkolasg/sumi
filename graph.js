@@ -113,7 +113,7 @@
   {
     id: 'goals-3', subject: 'goals', level: 3, short: 'PQ parts',
     title: 'Post-quantum, part by part',
-    gist: 'Each part between the hidden weight and the result is post-quantum now. The proof of the right to vote is classical for now.',
+    gist: 'A record can be opened years later by a quantum computer. So each part between the hidden weight and the result is post-quantum now; the proof of the right to vote is classical for now.',
     needs: ['goals-2'],
     wide: true,
     body: [
@@ -232,7 +232,7 @@
   {
     id: 'setup-3', subject: 'setup', level: 3, short: 'key signature',
     title: 'The key signature and the checks of the setup',
-    gist: 'Each trustee signs the round with its round key, so that no trustee can build its key from the keys of the others. Each check of the setup stops one attack.',
+    gist: 'A dishonest trustee could build its key from the keys of the others. So each trustee signs the round with its round key, and each check of the setup stops one attack.',
     needs: ['setup-2', 'encryption-1'],
     body: [
       { h: 'The attack without the key signature' },
@@ -958,11 +958,12 @@
       { t: 'What the system guarantees', x: ['With the powers split, the new vote keeps four promises, in this order of priority.'], fig: 'goalsPlay', deeper: ['goals-2'] }
     ] },
     { id: 'roles', kick: 'The parties', section: 'new', name: 'The parties', views: ['roles-2'], screens: [
-      { t: 'The wallet', x: ['Each promise depends on which party holds what. So the parties come first, starting with the voter.', 'A voter depends on no server: the wallet builds the whole ballot and its proofs itself, then sends it.'], fig: 'roleWallet' },
+      { t: 'Separate the roles', big: true, p: 'Each promise depends on who holds what. One party that meets the voters and holds a decryption key can link a person to a vote. One group with every role can also censor.', m: 'Four parties share the work. The party that meets the voter holds no decryption key, and the party that holds one meets no voter.' },
+      { t: 'The wallet', x: ['The first party is the wallet of the voter. It depends on no server: it builds the whole ballot and its proofs itself, then sends it.'], fig: 'roleWallet' },
       { t: 'Observers', x: ['The wallet sends its ballot to observers. Anyone can check the vote: observers are an open set: anyone runs one at any time, with no permission, to store, check and pass on ballots.'], fig: 'roleObserver' },
       { t: 'Clerks', x: ['Some observers take on a duty: the clerks. A clerk keeps ballots available but cannot read them. Clerks are a named, fixed set: the round file lists each one before the round opens.'], fig: 'roleClerk' },
       { t: 'Trustees', x: ['The last party opens the count: the trustees. A trustee can open the count but never meets a voter, so it cannot link a vote to a person.'], fig: 'roleTrustee' },
-      { t: 'Separate the roles', p: 'The four roles must stay apart. A party that meets the voters and holds a decryption key can link a person to a vote.', m: 'The party that meets the voter holds no decryption key. The party that holds one meets no voter.', fig: 'rolesPlay', deeper: ['roles-2'] }
+      { t: 'All four together', m: 'The wallet sends its ballot to observers and clerks, which hold no key. Clerks write receipts on Zcash. The trustees fetch the ballots after the round and never meet the voter.', fig: 'rolesPlay', deeper: ['roles-2'] }
     ] },
     { id: 'ballot', kick: 'The ballot', section: 'new', name: 'The ballot', views: ['ballot-2'], screens: [
       { t: 'Put the vote and its proofs in one sealed ballot', p: 'The work of the wallet comes first: it builds the ballot. Today a server builds the proofs of a vote, so it handles private data of that vote.', m: 'The wallet makes one ballot for all questions: the encrypted vote, two proofs and a tag. There is no registration step, and anyone checks the ballot with public data.', c: 'The price: a ballot is about 214 kB, mostly its two proofs.', fig: 'ballotPlay', deeper: ['ballot-2'] }
@@ -1077,9 +1078,9 @@
     { k: 'confirmations', re: '\\bconfirmations\\b', page: 'receipts-2', name: 'Confirmations', def: 'The number of blocks above a record before the record counts.' },
     { k: 'item', re: '\\bitems?\\b', page: 'cast-2', name: 'Item', def: 'One ballot, as the network carries it. Its item hash is the hash of its kind and body.' },
     { k: 'tag', re: '\\btags?\\b', page: 'ballot', name: 'Tag', def: 'An anonymous public value of a ballot, derived from the voter secret and the round. Only the first ballot with a tag counts.' },
-    { k: 'observer', re: '\\bobservers?\\b', page: 'roles#2', name: 'Observer', def: 'A party that stores, checks and passes on every ballot. Observers are an open set: anyone can run one.' },
-    { k: 'clerk', re: '\\bclerks?\\b', page: 'roles#3', name: 'Clerk', def: 'One of a named, fixed set of observers that the round file lists. It writes small records on Zcash, and holds no decryption key.' },
-    { k: 'trustee', re: '\\btrustees?\\b', page: 'roles#4', name: 'Trustee', def: 'It holds a decryption key, its own for one round. It meets no voter, and decrypts only its own total.' },
+    { k: 'observer', re: '\\bobservers?\\b', page: 'roles#3', name: 'Observer', def: 'A party that stores, checks and passes on every ballot. Observers are an open set: anyone can run one.' },
+    { k: 'clerk', re: '\\bclerks?\\b', page: 'roles#4', name: 'Clerk', def: 'One of a named, fixed set of observers that the round file lists. It writes small records on Zcash, and holds no decryption key.' },
+    { k: 'trustee', re: '\\btrustees?\\b', page: 'roles#5', name: 'Trustee', def: 'It holds a decryption key, its own for one round. It meets no voter, and decrypts only its own total.' },
     { k: 'threshold', re: '\\b(?:threshold|T)\\b', page: 'result', name: 'Threshold T', def: 'T, the number of trustees that the count needs. With N trustees, N − T of them can be absent.', cs: true },
     { k: 'snapshot', re: '\\bsnapshot\\b', page: 'plugin-2', name: 'Snapshot', def: 'The Zcash block height at which the coins of a round are counted.' },
     { k: 'close', re: '\\b(?:the close|close height)\\b', page: 'agree', name: 'The close', def: 'The block height at which the round ends. Only records at or below it count.' },
