@@ -82,7 +82,7 @@
   G.concepts.forEach(function (c) {
     chains['c:' + c.id] = [];
     c.screens.forEach(function (s, i) {
-      var sc = { key: 'c:' + c.id + ':' + i, route: '#/' + c.id + '/' + (i + 1), kind: 'story', concept: c.id, i: i, n: c.screens.length, s: s, chain: 'c:' + c.id };
+      var sc = { key: 'c:' + c.id + ':' + i, route: c.section === 'front' ? '#/' : '#/' + c.id + '/' + (i + 1), kind: 'story', concept: c.id, i: i, n: c.screens.length, s: s, chain: 'c:' + c.id };
       screens.push(sc); story.push(sc); chains['c:' + c.id].push(sc); byRoute[sc.route] = sc;
     });
   });
@@ -199,16 +199,20 @@
     cur = sc; used = {};
     var s = sc.s, h = '';
     var hasFig = !!s.fig;
-    var cls = 'screen ' + sc.kind + (s.p ? ' pm' : '') + (hasFig ? ' has-fig' : '') + (s.big ? ' big' : '') + (s.table ? ' has-table' : '') + (!hasFig && !s.big && !s.table ? ' text' : '') + (dir ? ' in-' + dir : '');
+    var cls = 'screen ' + sc.kind + (s.front ? ' front' : '') + (s.p ? ' pm' : '') + (hasFig ? ' has-fig' : '') + (s.big ? ' big' : '') + (s.table ? ' has-table' : '') + (!hasFig && !s.big && !s.table ? ' text' : '') + (dir ? ' in-' + dir : '');
     h += '<section class="' + cls + '" aria-labelledby="title">';
     h += '<div class="scr-t">';
+    if (sc.kind === 'story' && sc.i === 0) {
+      var kc = G.concepts.filter(function (c) { return c.id === sc.concept; })[0];
+      if (kc && kc.kick) h += '<p class="kick">' + esc(kc.kick) + '</p>';
+    }
     if (s.p) h += '<p class="beat beat-p"><span class="bl">The problem</span>' + md(s.p, true) + '</p>';
     h += '<h1 id="title" tabindex="-1">' + esc(s.t) + '</h1>';
     if (s.m) h += '<p class="beat beat-m"><span class="bl">How it works</span>' + md(s.m, true) + '</p>';
     if (s.c) h += '<p class="beat beat-c">' + md(s.c, true) + '</p>';
     if (sc.kind === 'story') {
       h += (s.x || []).map(function (x, i) { return '<p class="' + (s.big ? 'stmt' : 'lead') + (i ? ' sub' : '') + '">' + md(x, true) + '</p>'; }).join('');
-      if (s.list) h += '<ul class="stmt-list">' + s.list.map(function (x) { return '<li>' + md(x, true) + '</li>'; }).join('') + '</ul>';
+      if (s.list) h += '<ul class="' + (s.big ? 'stmt-list' : 'perks') + '">' + s.list.map(function (x) { return '<li>' + md(x, true) + '</li>'; }).join('') + '</ul>';
       if (s.deeper) h += deeperLinks(s.deeper);
     } else {
       h += opening(sc);
@@ -238,6 +242,7 @@
   /* ---------- the header path, the menu and the two controls ---------- */
   function trail(sc) {
     var c = concepts[sc.concept], sec = sections[c.section];
+    if (sec.hidden) return '';
     var firstOfSec = G.concepts.filter(function (x) { return x.section === sec.id; })[0];
     var parts = [{ t: sec.name, sc: firstOfConcept(firstOfSec.id) }, { t: c.name, sc: firstOfConcept(c.id) }];
     if (sc.kind === 'view') {
@@ -264,6 +269,7 @@
   function buildMenu() {
     var h = '';
     G.sections.forEach(function (sec) {
+      if (sec.hidden) return;
       h += '<section class="mn-sec"><h2>' + esc(sec.name) + '</h2><ol>';
       G.concepts.filter(function (c) { return c.section === sec.id; }).forEach(function (c) {
         var f = firstOfConcept(c.id);
@@ -278,7 +284,7 @@
   }
   /* ---------- the sections in the header, each with a panel of its concepts and views ---------- */
   function buildSecs() {
-    $('#secs').innerHTML = G.sections.map(function (sec) {
+    $('#secs').innerHTML = G.sections.filter(function (sec) { return !sec.hidden; }).map(function (sec) {
       return '<button type="button" class="sec" data-sec="' + sec.id + '" aria-expanded="false" aria-controls="panel">' + esc(sec.name) + '</button>';
     }).join('');
     var f = story[0];
@@ -364,7 +370,13 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('#menuBtn')) { showPanel(null); openMenu($('#menu').hidden); return; }
+    if (t.closest('#menuBtn')) {
+      showPanel(null);
+      // On a wide screen the sections are in the header, so the seal goes to the front screen.
+      // On a narrow screen the sections fold into the seal, so it opens the menu.
+      if ($('#menu').hidden && window.matchMedia && window.matchMedia('(min-width: 861px)').matches) { go(story[0].key, { dir: 'left' }); return; }
+      openMenu($('#menu').hidden); return;
+    }
     var sb = t.closest('#secs .sec');
     if (sb) {
       // A click on a section goes to the first screen of that section.
@@ -437,5 +449,5 @@
   go(start.key, { first: true, fromHash: true });
   if (!byRoute[location.hash]) { try { history.replaceState(null, '', start.route); } catch (e) { /* file pages */ } }
 
-  window.SUMI_APP = { showPanel: showPanel, go: go, next: next, prev: prev, screens: screens, story: story, chains: chains, state: state, forward: forward, backward: backward, byKey: byKey, resolve: resolve, trail: trail };
+  window.SUMI_APP = { openMenu: openMenu, showPanel: showPanel, go: go, next: next, prev: prev, screens: screens, story: story, chains: chains, state: state, forward: forward, backward: backward, byKey: byKey, resolve: resolve, trail: trail };
 })();

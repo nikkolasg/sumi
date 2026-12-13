@@ -7,7 +7,7 @@
   'use strict';
   var W = window.SUMI_DRAW, D = window.SUMI_DIAGRAMS;
   if (!W || !D) return;
-  var box = W.box, arrow = W.arrow, seg = W.seg, lab = W.lab, esc = W.esc;
+  var box = W.box, arrow = W.arrow, seg = W.seg, lab = W.lab, esc = W.esc, rect = W.rect;
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---------------------------------------------------------- tokens */
@@ -42,7 +42,7 @@
     var band = sp.band === undefined ? (hasCap ? 58 : 0) : sp.band;
     var tokSvg = ids.map(function (id) {
       var t = toks[id];
-      return '<g class="tok tk-' + t.k + '" data-tok="' + id + '" transform="translate(' + t.x + ' ' + t.y + ')">' + shape(t) + '</g>';
+      return '<g class="tok tk-' + t.k + (t.on ? '' : ' pl-hid') + '" data-tok="' + id + '" transform="translate(' + t.x + ' ' + t.y + ')">' + shape(t) + '</g>';
     }).join('');
     var capSvg = '<g class="pl-capg" aria-hidden="true"></g>';
     var inner;
@@ -247,6 +247,44 @@
   function check(x, y, step, bad) {
     return '<path class="' + (bad ? 'cross' : 'check') + '" data-in="' + step + '" d="' + (bad ? 'M' + (x - 7) + ' ' + (y - 7) + 'l14 14M' + (x + 7) + ' ' + (y - 7) + 'l-14 14' : 'M' + (x - 8) + ' ' + y + 'l6 6 12-12') + '"/>';
   }
+
+  /* ---------------------------------------------------------- the front screen: the whole system in one picture */
+  D.frontPlay = function (host) {
+    var s = '';
+    s += K('wallet', 1, box(16, 96, 100, 50, 'Wallet', 'one ballot'));
+    s += K('net', 2, '<rect class="zone" x="140" y="8" width="210" height="196" rx="6"/>' +
+      [0, 1, 2].map(function (i) { return box(160, 18 + i * 42, 170, 32, 'Named clerk ' + (i + 1)); }).join('') +
+      box(160, 150, 170, 32, 'Observer', '', 'dash'));
+    s += K('zc', 3, box(140, 232, 300, 40, 'Zcash', 'the board'));
+    s += K('tr', 4, '<rect class="zone" x="450" y="8" width="140" height="150" rx="6"/>' + ['1', '2', 'N'].map(function (k, i) { return box(462, 18 + i * 44, 116, 32, 'Trustee ' + k); }).join(''));
+    s += K('res', 5, box(470, 232, 110, 40, 'Result', '', 'ink'));
+    // The flow: the wallet to the nodes, between the nodes, the clerks to Zcash, the trustees fetch, the trustees to the result.
+    s += K('net', 2, [34, 76, 118, 166].map(function (y) { return arrow(116, 121, 158, y, 'soft'); }).join('') + seg(245, 134, 245, 150, 'rule ink', 'stroke-dasharray="3 3"'));
+    s += K('zc', 3, seg(330, 34, 372, 34, 'rule ink') + seg(330, 76, 372, 76, 'rule ink') + seg(330, 118, 372, 118, 'rule ink') + arrow(372, 34, 372, 230, 'soft'));
+    s += K('tr', 4, arrow(380, 145, 450, 145, 'soft') + lab(415, 163, 'after the round', '', 'middle'));
+    s += K('res', 5, arrow(525, 158, 525, 230, 'soft'));
+    var T = {
+      b0: { k: 'ballot', x: 124, y: 108 },
+      b1: { k: 'ballot', x: 124, y: 108 }, b2: { k: 'ballot', x: 124, y: 132 }, b3: { k: 'ballot', x: 150, y: 34 }, b4: { k: 'ballot', x: 150, y: 166 },
+      r0: { k: 'root', x: 342, y: 34 }, r1: { k: 'root', x: 342, y: 76 }, r2: { k: 'root', x: 342, y: 118 },
+      s0: { k: 'sum', x: 430, y: 220 }, s1: { k: 'sum', x: 430, y: 220 }, s2: { k: 'sum', x: 430, y: 220 },
+      t0: { k: 'sum', x: 520, y: 166 }
+    };
+    player(host, {
+      w: 600, h: 280, label: 'The whole system: a wallet makes one encrypted ballot; many nodes take it; a 32-byte fingerprint goes on Zcash, the board; each trustee decrypts only a sum; anyone computes the result.',
+      scene: s, tokens: T,
+      steps: [
+        { cap: 'A wallet makes one encrypted ballot. It needs no registration.', at: 120, focus: ['wallet'], show: ['b0'] },
+        { cap: 'Many independent nodes take it, so no party can keep it out.', at: 245, focus: ['wallet', 'net'], hide: ['b0'],
+          moves: [{ t: 'b1', p: [[124, 108], [150, 34]] }, { t: 'b2', p: [[124, 132], [150, 166]] }, { t: 'b3', p: [[150, 34], [150, 76]], d: 300 }, { t: 'b4', p: [[150, 166], [150, 118]], d: 300 }] },
+        { cap: 'A 32-byte fingerprint goes on Zcash, the board.', at: 290, focus: ['net', 'zc'],
+          moves: [{ t: 'r0', p: [[342, 34], [380, 34], [380, 220]] }, { t: 'r1', p: [[342, 76], [400, 76], [400, 220]], d: 60 }, { t: 'r2', p: [[342, 118], [420, 118], [420, 220]], d: 120 }] },
+        { cap: 'Each trustee decrypts only a sum, never a single vote.', at: 470, focus: ['tr', 'zc'], hide: ['r0', 'r1', 'r2'],
+          moves: [{ t: 's0', p: [[430, 220], [440, 34], [450, 34]] }, { t: 's1', p: [[430, 220], [440, 78], [450, 78]], d: 60 }, { t: 's2', p: [[430, 220], [440, 122], [450, 122]], d: 120 }] },
+        { cap: 'Anyone computes the result from the published totals.', at: 470, focus: ['tr', 'res'], moves: [{ t: 't0', p: [[520, 166], [520, 220]] }] }
+      ]
+    });
+  };
 
   /* ---------------------------------------------------------- the vote of today: parts, then the four moves */
   function todayBase(build) {
@@ -467,22 +505,99 @@
     });
   };
 
-  /* ---------------------------------------------------------- authentication as a module */
-  D.authPlay = function (host) {
-    var s = '';
-    s += K('mod', 1, box(20, 70, 180, 66, 'Authentication module', 'for coin holders', 'r-wallet'));
-    s += K('rest', 2, box(320, 56, 260, 94, 'The rest of the system', ['the ballot, the encryption,', 'the board and the count'], 'ink'));
-    s += K('border', 3, seg(250, 14, 250, 240, 'rule seal', 'stroke-dasharray="6 4"'));
-    s += K('other', 4, box(20, 176, 180, 56, 'Another module', 'a list of persons', 'dash'));
+  /* ---------------------------------------------------------- isolated trustees */
+  D.isolatedPlay = function (host) {
+    var Y = [24, 112, 200], s = '';
+    s += K('tr', 1, Y.map(function (y, i) { return box(222, y, 124, 46, 'Trustee ' + ['1', '2', 'N'][i], 'its own key'); }).join(''));
+    s += K('gap', 2, check(284, 91, 2, true) + check(284, 179, 2, true) + lab(304, 95, 'no channel', 'seal') + lab(304, 183, 'no channel', 'seal'));
+    s += K('net', 3, '<rect class="zone" x="8" y="14" width="168" height="242" rx="6"/>' + lab(92, 32, 'observer network', 'ink', 'middle') +
+      [56, 120, 184].map(function (y) { return box(26, y, 132, 40, 'Observer', '', 'dash'); }).join('') +
+      Y.map(function (y, i) { return arrow(158, [76, 140, 204][i], 220, y + 23, 'soft'); }).join(''));
+    s += K('dom', 4, Y.map(function (y, i) { return box(384, y, 120, 46, 'Own domain', 'total and proof') + arrow(346, y + 23, 382, y + 23, 'soft'); }).join(''));
+    s += K('any', 5, box(526, 112, 66, 46, 'Anyone', 'the result', 'ink') + Y.map(function (y) { return arrow(504, y + 23, 524, 135, 'soft'); }).join(''));
     player(host, {
-      w: 600, h: 250, label: 'The authentication module proves the right to vote and gives two values to the rest of the system. Another module can take its place.', scene: s,
-      tokens: { n1: { k: 'note', x: 60, y: 22 }, n2: { k: 'note', x: 110, y: 22 }, n3: { k: 'note', x: 160, y: 22 }, tg: { k: 'pill', x: 214, y: 90, txt: 'tag' }, wt: { k: 'pill', x: 214, y: 118, txt: 'weight, hidden' } },
+      w: 600, h: 264, label: 'Each trustee works alone: it reads the ballots from the observer network and publishes its total at its own domain.', scene: s,
+      tokens: { k0: { k: 'key', x: 238, y: 47 }, k1: { k: 'key', x: 238, y: 135 }, k2: { k: 'key', x: 238, y: 223 } },
       steps: [
-        { cap: 'Only the module knows the voting rule. For coin holders, it checks coins.', at: 110, focus: ['mod'],
-          show: ['n1', 'n2', 'n3'], moves: [{ t: 'n1', p: [[60, 22], [60, 58]] }, { t: 'n2', p: [[110, 22], [110, 58]], d: 60 }, { t: 'n3', p: [[160, 22], [160, 58]], d: 120 }] },
-        { cap: 'The rest of the system never sees coins or keys.', at: 450, focus: ['rest'], hide: ['n1', 'n2', 'n3'] },
-        { cap: 'Only two values cross the border: a tag and a hidden weight.', at: 300, focus: ['mod', 'border', 'rest'], moves: [{ t: 'tg', p: [[214, 90], [282, 76]] }, { t: 'wt', p: [[214, 118], [282, 172]], d: 75 }] },
-        { cap: 'Another module can take its place. The rest does not change.', at: 120, focus: ['other', 'border'] }
+        { cap: 'Each trustee makes its own key for the round, alone.', at: 284, focus: ['tr'], show: ['k0', 'k1', 'k2'] },
+        { cap: 'No ceremony, no trusted setup, no message between trustees.', at: 284, focus: ['tr', 'gap'] },
+        { cap: 'Each trustee reads the ballots from the observer network, like any reader.', at: 300, focus: ['net', 'tr'] },
+        { cap: 'Each one publishes its total and a proof at its own web address.', at: 300, focus: ['tr', 'dom'] },
+        { cap: 'Anyone collects enough totals and computes the result.', at: 300, focus: ['dom', 'any'] }
+      ]
+    });
+  };
+
+  /* ---------------------------------------------------------- authentication inside the ballot */
+  D.authFlow = function (host) {
+    var s = '';
+    s += K('today', 1, box(20, 10, 150, 30, 'Today: register', '', 'dash') + arrow(170, 25, 232, 25, 'soft') + lab(201, 18, 'wait', '', 'middle') + box(232, 10, 110, 30, 'Then vote', '', 'dash'));
+    s += K('coin', 2, '<g data-out="6">' + box(10, 92, 120, 50, 'Voter secret', 'key of the notes') + arrow(130, 117, 150, 117, 'soft') + box(150, 84, 140, 66, 'Authentication', 'module for coins') + '</g>');
+    s += K('pers', 6, box(10, 92, 120, 50, 'Voter secret', 'a forum account', 'dash') + arrow(130, 117, 150, 117, 'soft') + box(150, 84, 140, 66, 'Authentication', 'module for persons', 'dash'));
+    s += K('border', 3, seg(310, 54, 310, 280, 'rule seal', 'stroke-dasharray="6 4"') + lab(300, 274, 'the border', 'seal', 'end'));
+    s += K('vote', 4, box(470, 128, 120, 44, 'Vote proof', 'reads one value') + arrow(442, 150, 468, 150, 'soft') + seg(530, 172, 530, 185, 'rule ink'));
+    s += K('ballot', 5, '<rect class="zone" x="326" y="60" width="268" height="214" rx="6"/>' + lab(336, 76, 'One ballot, sent once', 'ink') +
+      box(336, 216, 120, 44, 'Authentication', 'proof') + seg(220, 150, 220, 238, 'rule ink') + arrow(220, 238, 334, 238, 'soft'));
+    player(host, {
+      w: 600, h: 284, label: 'The voter proves the right to vote inside the ballot. The vote proof reads only the hidden weight, so the module can change.', scene: s,
+      tokens: {
+        tg: { k: 'pill', x: 300, y: 100, txt: 'anonymous tag' }, hw: { k: 'pill', x: 300, y: 150, txt: 'hidden weight' },
+        tg2: { k: 'pill', x: 300, y: 100, txt: 'anonymous tag' }, hw2: { k: 'pill', x: 300, y: 150, txt: 'hidden weight' },
+        ev: { k: 'pill', x: 530, y: 172, txt: 'encrypted vote' }
+      },
+      steps: [
+        { cap: 'Today: register on the vote chain, wait, then vote in a second message.', at: 300, focus: ['today'] },
+        { cap: 'Here the voter secret, for coins the key of the notes, enters one module.', at: 300, focus: ['coin'] },
+        { cap: 'Only two values cross the border: an anonymous tag and the hidden weight.', at: 300, focus: ['coin', 'border'],
+          moves: [{ t: 'tg', p: [[300, 100], [390, 100]] }, { t: 'hw', p: [[300, 150], [390, 150]], d: 80 }] },
+        { cap: 'The vote proof reads only the hidden weight and checks the encrypted vote.', at: 300, focus: ['vote'],
+          moves: [{ t: 'ev', p: [[530, 172], [530, 196]] }] },
+        { cap: 'Both proofs and the encrypted vote go into one ballot, sent once.', at: 300, focus: ['ballot', 'vote', 'coin'] },
+        { cap: 'A module for persons takes its place. The vote proof does not change.', at: 300, focus: ['pers', 'vote', 'border'], hide: ['tg', 'hw'],
+          moves: [{ t: 'tg2', p: [[300, 100], [390, 100]] }, { t: 'hw2', p: [[300, 150], [390, 150]], d: 80 }] }
+      ]
+    });
+  };
+
+  /* ---------------------------------------------------------- the private query of a coin holder */
+  D.pirNeed = function (host) {
+    var s = '';
+    s += K('w', 1, box(16, 70, 130, 76, 'Wallet', 'three notes'));
+    s += K('own', 2, box(16, 176, 130, 46, 'Note paths', 'in its own data', 'good'));
+    s += K('srv', 3, box(444, 70, 140, 76, 'Observer', ['holds the tree of', 'spent nullifiers']));
+    s += K('pq', 4, '<rect class="zone" x="176" y="58" width="240" height="100" rx="6"/>' + lab(296, 76, 'private query', 'ink', 'middle') + arrow(146, 108, 442, 108, 'soft'));
+    s += K('chk', 5, box(196, 176, 200, 46, 'Checked by the wallet', 'against the round file', 'good') + arrow(296, 158, 296, 174, 'soft'));
+    var T = { n1: { k: 'note', x: 56, y: 130 }, n2: { k: 'note', x: 81, y: 130 }, n3: { k: 'note', x: 106, y: 130 },
+      q1: { k: 'root', x: 160, y: 108 }, q2: { k: 'root', x: 160, y: 108 }, q3: { k: 'root', x: 160, y: 108 },
+      a1: { k: 'piece', x: 430, y: 132 }, a2: { k: 'piece', x: 430, y: 132 }, a3: { k: 'piece', x: 430, y: 132 } };
+    player(host, {
+      w: 600, h: 232, label: 'A wallet fetches the unspent path of each note with a private query. The server answers and learns no note.', scene: s, tokens: T,
+      steps: [
+        { cap: 'A coin-holder wallet must prove that each of its notes is unspent.', at: 300, focus: ['w'], show: ['n1', 'n2', 'n3'] },
+        { cap: 'The path of each note in the note tree is in its own data.', at: 300, focus: ['w', 'own'] },
+        { cap: 'The proof that a note is unspent needs a path that nodes hold.', at: 300, focus: ['srv'] },
+        { cap: 'A private query fetches each path. The server does not learn which.', at: 300, focus: ['w', 'pq', 'srv'],
+          moves: [{ t: 'q1', p: [[160, 108], [430, 108]] }, { t: 'q2', p: [[160, 108], [420, 108]], d: 80 }, { t: 'q3', p: [[160, 108], [410, 108]], d: 160 }] },
+        { cap: 'The wallet checks each path itself, so it trusts no server.', at: 300, focus: ['pq', 'chk'], hide: ['q1', 'q2', 'q3'],
+          moves: [{ t: 'a1', p: [[430, 132], [200, 132]] }, { t: 'a2', p: [[430, 132], [220, 132]], d: 80 }, { t: 'a3', p: [[430, 132], [240, 132]], d: 160 }] }
+      ]
+    });
+  };
+  D.pirPad = function (host) {
+    var rows = [[3, 8, 24], [11, 16, 74], [70, 128, 124]], s = '';
+    rows.forEach(function (r, i) {
+      var cells = '';
+      for (var j = 0; j < r[1]; j++) cells += rect(150 + (j % 32) * 11, r[2] + Math.floor(j / 32) * 11, 9, 9, 'cell ' + (j < r[0] ? 'on' : 'pad'));
+      s += K('r' + i, i + 1, lab(16, r[2] + 9, 'Wallet, ' + r[0] + ' notes', 'ink') + cells + lab(588, r[2] + 9, r[1] + ' queries', 'ink', 'end'));
+    });
+    s += K('key', 4, rect(150, 184, 9, 9, 'cell on') + lab(166, 193, 'a real note', 'ink') + rect(270, 184, 9, 9, 'cell pad') + lab(286, 193, 'a random position', 'ink'));
+    player(host, {
+      w: 600, h: 204, label: 'Wallets with 3, 11 and 70 notes send 8, 16 and 128 queries. The server sees only these counts.', scene: s,
+      steps: [
+        { cap: 'A wallet with 3 notes sends 8 queries: 5 ask for random positions.', at: 300, focus: ['r0'] },
+        { cap: 'A wallet with 11 notes sends 16 queries.', at: 300, focus: ['r1'] },
+        { cap: 'A wallet with 70 notes sends 128, the next multiple of 64.', at: 300, focus: ['r2'] },
+        { cap: 'The server sees only the count. Wallets of 9 to 16 notes look alike.', at: 300, focus: ['r0', 'r1', 'r2', 'key'] }
       ]
     });
   };

@@ -294,11 +294,11 @@
     s += box(10, 34, 180, 62, 'Coinholder module', 'Zcash notes at a snapshot');
     s += box(10, 150, 180, 62, 'A module for persons', 'one identity for each person', 'dash');
     s += seg(215, 14, 215, 232, 'rule seal', 'stroke-dasharray="6 4"') + lab(221, 24, 'The border', 'seal');
-    s += arrow(190, 65, 244, 108) + arrow(190, 181, 244, 138);
-    s += box(244, 96, 96, 54, 'Tag and c', 'the only output', 'seal');
-    s += arrow(340, 123, 380, 123);
+    s += arrow(190, 65, 232, 108) + arrow(190, 181, 232, 138);
+    s += box(232, 90, 120, 66, 'Two values', ['anonymous tag,', 'hidden weight'], 'seal');
+    s += arrow(352, 123, 380, 123);
     s += box(380, 62, 170, 122, 'The rest of the system', ['ballot, vote proof,', 'count, log on Zcash'], 'ink');
-    host.innerHTML = svg(560, 240, 'An authentication module gives only a tag and c to the rest of the system. The ballot, the vote proof, the count and the log are the same for each module.', s);
+    host.innerHTML = svg(560, 240, 'An authentication module gives only an anonymous tag and a hidden weight to the rest of the system. The ballot, the vote proof, the count and the log are the same for each module.', s);
   };
   D.tag = function (host) {
     var s = lab(10, 18, 'The list, in its order');
@@ -471,16 +471,16 @@
   D.ballot = function (host) {
     var info = {
       tag: ['The tag, 32 bytes.', 'One right to vote gives one tag in a round. Only the first ballot with a tag counts.', 'tag'],
-      c: ['The binding value c, 32 bytes.', 'A hash of the weight and of a new secret. Both proofs show the same c.', 'binding'],
+      c: ['The hidden weight, 32 bytes.', 'A commitment that hides the voter\'s weight: a hash of the weight and of a new secret. Both proofs use it.', 'binding'],
       shares: ['The encrypted shares, about 13 kB.', 'One shared part of about 12 kB, and about 100 bytes for each trustee and each question. A skipped question holds a encrypted zero.', 'lwe'],
-      plugin: ['The authentication proof, about 114 kB.', 'It shows the right to vote, and it outputs the tag and c. The size is measured on a laptop.', 'plugin'],
-      vote: ['The vote proof, about 87 kB.', 'It shows that the encrypted shares hold the weight behind c on one option, or zero. The size is measured on a laptop.', 'vote-proof']
+      plugin: ['The authentication proof, about 114 kB.', 'It shows the right to vote, and it outputs the tag and the hidden weight. The size is measured on a laptop.', 'plugin'],
+      vote: ['The vote proof, about 87 kB.', 'It shows that the encrypted shares hold the hidden weight on one option, or zero. The size is measured on a laptop.', 'vote-proof']
     };
     var s = '';
     s += '<path class="fill-paper st-ink" d="M150 8H388L410 30V300H150Z"/><path class="nofill st-ink" d="M388 8V30H410"/>';
     s += lab(164, 26, 'One ballot for each voter and round');
     s += box(164, 38, 112, 44, 'Tag', '32 bytes', '', pick('tag', 'The tag'));
-    s += box(284, 38, 112, 44, 'c', '32 bytes', '', pick('c', 'The binding value c'));
+    s += box(284, 38, 112, 44, 'Hidden weight', '32 bytes', '', pick('c', 'The hidden weight'));
     s += '<g class="b" ' + pick('shares', 'The encrypted shares') + '><rect x="164" y="92" width="232" height="108" rx="3"/>';
     s += '<text class="bt" x="174" y="109">Encrypted shares</text>';
     s += '<rect x="174" y="116" width="212" height="13" style="stroke:none;fill:var(--wash-3)"/><text class="lab ink" x="280" y="126" text-anchor="middle">the shared part</text>';
@@ -495,7 +495,7 @@
     s += '<g ' + pick('plugin', 'Size of the authentication proof') + '>' + rect(20, 334, 276, 18, 'fill-w3 st-ink') + '</g>' + lab(24, 368, 'authentication proof 114 kB', 'ink');
     s += '<g ' + pick('vote', 'Size of the vote proof') + '>' + rect(296, 334, 214, 18, 'fill-w2 st-ink') + '</g>' + lab(301, 368, 'vote proof 87 kB', 'ink');
     s += '<g ' + pick('shares', 'Size of the encrypted shares') + '>' + rect(510, 334, 30, 18, 'fill-ink') + '</g>' + lab(540, 368, 'shares', 'ink', 'end');
-    host.innerHTML = svg(560, 378, 'One ballot: a tag, a binding value c, encrypted shares for each question and trustee, an authentication proof and a vote proof.', s) + '<div class="readout" aria-live="polite"></div>';
+    host.innerHTML = svg(560, 378, 'One ballot: a tag, a hidden weight, encrypted shares for each question and trustee, an authentication proof and a vote proof.', s) + '<div class="readout" aria-live="polite"></div>';
     function upd(k) {
       var els = host.querySelectorAll('.b[data-pick]');
       for (var i = 0; i < els.length; i++) els[i].classList.toggle('hot', els[i].getAttribute('data-pick') === k);
@@ -918,21 +918,21 @@
   /* ---------------------------------------------------------- binding value */
   D.binding = function (host) {
     var T = {
-      honest: ['An honest ballot', 'valid', 'good', 'valid', 'good', 'Both proofs show the same c. The ballot is valid.'],
-      plugin: ['Copy an authentication proof', 'copied', 'seal', 'cannot be made', 'seal', 'The copier has the authentication proof of a different voter, with its c. It does not know the secret behind c. So it cannot make a vote proof for this c, and a vote proof for a different c does not fit.'],
+      honest: ['An honest ballot', 'valid', 'good', 'valid', 'good', 'Both proofs use the same hidden weight. The ballot is valid.'],
+      plugin: ['Copy an authentication proof', 'copied', 'seal', 'cannot be made', 'seal', 'The copier has the authentication proof of a different voter, with its hidden weight. It cannot open that hidden weight. So it cannot make a vote proof for it, and a vote proof for a different hidden weight does not fit.'],
       all: ['Copy the full ballot', 'copied', 'seal', 'copied', 'seal', 'The copy has the same tag and the same vote. Only the first ballot with a tag counts, so the copy changes nothing.']
     };
     host.innerHTML = '<div class="ctl">' + chips([['honest', T.honest[0]], ['plugin', T.plugin[0]], ['all', T.all[0]]], 'honest') + '</div><div data-draw></div><div class="readout" aria-live="polite"></div>';
     function draw(k) {
       var t = T[k], s = '';
-      s += box(10, 40, 200, 84, 'Authentication proof', ['I own notes of weight w.', 'Outputs: the tag and c.'], k === 'honest' ? '' : 'seal dash');
-      s += box(350, 40, 200, 84, 'Vote proof', ['My encrypted vote has', 'the weight behind c.'], k === 'honest' ? '' : (k === 'plugin' ? 'seal dash dim' : 'seal dash'));
+      s += box(10, 40, 200, 84, 'Authentication proof', ['I may vote, with a weight.', 'Out: tag, hidden weight.'], k === 'honest' ? '' : 'seal dash');
+      s += box(350, 40, 200, 84, 'Vote proof', ['My encrypted vote has', 'the hidden weight.'], k === 'honest' ? '' : (k === 'plugin' ? 'seal dash dim' : 'seal dash'));
       s += seg(210, 82, 222, 82, 'rule ink') + seg(338, 82, 350, 82, 'rule ink');
-      s += box(222, 62, 116, 40, 'c = H(w, secret)', '', 'ink');
+      s += box(222, 62, 116, 40, 'Hidden weight', '', 'ink');
       s += lab(280, 30, 'the same public value in both proofs', '', 'middle');
       s += lab(110, 144, t[1], t[2], 'middle') + lab(450, 144, t[3], t[4], 'middle');
       s += box(190, 162, 180, 40, 'The secret', '', k === 'honest' ? 'good' : 'dash') + lab(280, 220, k === 'honest' ? 'only the wallet of the voter knows it' : 'the copier does not know it', k === 'honest' ? 'good' : 'seal', 'middle');
-      host.querySelector('[data-draw]').innerHTML = svg(560, 232, 'The authentication proof and the vote proof share the public value c. Only the wallet knows the secret behind c.', s);
+      host.querySelector('[data-draw]').innerHTML = svg(560, 232, 'The authentication proof and the vote proof share the hidden weight. Only the wallet can open it.', s);
       host.querySelector('.readout').innerHTML = '<p>' + t[5] + '</p>';
       var bs = host.querySelectorAll('[data-chip]');
       for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-chip') === k ? 'true' : 'false');
@@ -1007,25 +1007,6 @@
     draw();
   };
 
-  /* ---------------------------------------------------------- padded private queries */
-  D.spentQuery = function (host) {
-    host.innerHTML = '<div class="ctl"><label for="sqN">Notes of the wallet</label><input type="range" id="sqN" min="1" max="70" value="3"><output for="sqN"></output></div><div data-draw></div><div class="nums" aria-live="polite"></div>';
-    var inp = host.querySelector('input');
-    function draw() {
-      var n = +inp.value, list = [8, 16, 32, 64], pad = 64 * Math.ceil(n / 64), i;
-      for (i = 0; i < list.length; i++) if (n <= list[i]) { pad = list[i]; break; }
-      host.querySelector('output').textContent = String(n);
-      var s = box(10, 62, 96, 54, 'Wallet') + arrow(106, 89, 146, 89) + box(476, 62, 76, 54, 'Server', 'it answers');
-      s += '<rect class="nofill st-ink" stroke-dasharray="5 4" x="146" y="14" width="292" height="150" rx="3"/>' + arrow(438, 89, 476, 89);
-      for (i = 0; i < pad; i++) s += rect(156 + (i % 16) * 17, 24 + Math.floor(i / 16) * 17, 14, 14, 'cell ' + (i < n ? 'on' : 'pad'));
-      s += rect(156, 172, 14, 14, 'cell on') + lab(176, 183, 'a query for a real note', 'ink') + rect(330, 172, 14, 14, 'cell pad') + lab(350, 183, 'a query for a random position', 'ink');
-      host.querySelector('[data-draw]').innerHTML = svg(560, 196, 'The wallet sends a padded number of private queries to a server. The server cannot tell the real queries from the others.', s);
-      host.querySelector('.nums').innerHTML = '<div><b>' + n + '</b><span>notes of the wallet</span></div><div><b>' + pad + '</b><span>queries that the server sees</span></div>';
-    }
-    inp.addEventListener('input', draw);
-    draw();
-  };
-
   /* ---------------------------------------------------------- recursion */
   D.recursion = function (host) {
     var times = { 1: 3.8, 2: 6.0, 3: 8.2, 4: 10.3, 5: 12.3, 6: 14.4, 7: 16.4, 8: 18.4 }, measured = { 1: 1, 3: 1, 8: 1 };
@@ -1040,7 +1021,7 @@
         if (i) s += seg(x - 6, 53, x, 53, 'rule ink');
       }
       x = 10 + n * (bw + 6);
-      s += arrow(x - 6, 53, x + 10, 53) + box(x + 10, 30, 100, 46, 'Closing step', 'tag and c');
+      s += arrow(x - 6, 53, x + 10, 53) + box(x + 10, 30, 100, 46, 'Closing step', 'tag, weight');
       s += lab(10, 20, 'The proofs of the steps stay in the wallet');
       s += arrow(x + 60, 76, x + 60, 122, 'seal');
       var bx = Math.min(Math.max(x - 50, 10), 330);
