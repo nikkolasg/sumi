@@ -1,6 +1,6 @@
-# Sumi: a post-quantum vote for Zcash
+# Sumi: a post-quantum voting system for Zcash
 
-This site explains Sumi, a post-quantum vote for Zcash coin holders, one screen at a time.
+This site explains Sumi, a post-quantum, censorship-resistant voting system for Zcash coin holders, one screen at a time.
 
 ## How the site is built
 
