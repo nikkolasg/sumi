@@ -348,10 +348,10 @@
   /* ---------------------------------------------------------- what we want */
   D.goalsPlay = function (host) {
     var g = [
-      ['Post-quantum', '', 'A vote recorded today stays closed', 'against a quantum computer.'],
-      ['Private', '', 'No party sees a choice', 'or a weight.'],
-      ['Decentralized', 'censorship resistant', 'Many independent parties carry ballots.', 'No single one can keep a ballot out.'],
-      ['Modular', '', 'The authentication can change,', 'and the rest stays the same.']
+      ['1. Censorship resistant', 'decentralized', 'Many independent parties carry ballots.', 'No single one can keep a ballot out.'],
+      ['2. Private', '', 'No party sees a choice', 'or a weight.'],
+      ['3. Post-quantum', '', 'A vote recorded today stays closed', 'against a quantum computer.'],
+      ['4. Modular', '', 'The rule for who may vote can change,', 'and the rest stays the same.']
     ];
     var s = '';
     g.forEach(function (r, i) {
@@ -359,7 +359,7 @@
       s += K('g' + i, i + 1, box(20, y, 190, 50, r[0], r[1] || '', 'goal') + lab(236, y + 21, r[2], 'ink') + lab(236, y + 39, r[3], 'ink'));
     });
     player(host, {
-      w: 600, h: 276, band: 0, label: 'Four guarantees: post-quantum, private, decentralized and censorship resistant, modular.',
+      w: 600, h: 276, band: 0, label: 'Four guarantees: censorship resistant, private, post-quantum, modular.',
       scene: s,
       steps: g.map(function (r, i) { return { cap: '', focus: ['g' + i], ms: 800 }; })
     });
@@ -510,6 +510,25 @@
     });
   };
 
+  /* ---------------------------------------------------------- post-quantum records */
+  D.pqPlay = function (host) {
+    var s = '', R = [['Encrypted votes', 'lattice encryption'], ['Proofs', 'hashes'], ['Records on Zcash', 'post-quantum signature']];
+    s += K('today', 1, lab(105, 22, 'Today', 'ink', 'middle') + box(20, 34, 170, 50, 'Recorded vote', 'curve encryption', 'dash'));
+    s += K('sumi', 2, lab(495, 22, 'Sumi', 'ink', 'middle') + R.map(function (r, i) { return box(400, 34 + i * 60, 190, 50, r[0], r[1]); }).join(''));
+    s += K('qc', 3, box(215, 214, 170, 46, 'Quantum computer', 'years later', 'ink'));
+    s += K('open', 4, arrow(260, 212, 150, 88, 'soft') + lab(105, 106, 'opened', 'seal', 'middle') + check(206, 59, 4, true) +
+      arrow(340, 220, 398, 200, 'soft') + R.map(function (r, i) { return check(380, 59 + i * 60, 4); }).join('') + lab(470, 226, 'stay closed', 'good'));
+    player(host, {
+      w: 600, h: 270, label: 'A quantum computer can later open a curve encryption. The lattice encryption, the hash proofs and the post-quantum signatures stay closed.', scene: s,
+      steps: [
+        { cap: 'Today a vote is recorded with a curve encryption.', at: 300, focus: ['today'] },
+        { cap: 'Sumi records lattice encryption, hash proofs and post-quantum signatures.', at: 300, focus: ['sumi'] },
+        { cap: 'Years later, a quantum computer tries to open the public records.', at: 300, focus: ['qc', 'today', 'sumi'] },
+        { cap: 'It opens the curve encryption. The Sumi records stay closed.', at: 300, focus: ['open', 'today', 'sumi', 'qc'] }
+      ]
+    });
+  };
+
   /* ---------------------------------------------------------- isolated trustees */
   D.isolatedPlay = function (host) {
     var Y = [24, 112, 200], s = '';
@@ -535,31 +554,39 @@
 
   /* ---------------------------------------------------------- authentication inside the ballot */
   D.authFlow = function (host) {
-    var s = '';
-    s += K('today', 1, box(20, 10, 150, 30, 'Today: register', '', 'dash') + arrow(170, 25, 232, 25, 'soft') + lab(201, 18, 'wait', '', 'middle') + box(232, 10, 110, 30, 'Then vote', '', 'dash'));
-    s += K('coin', 2, '<g data-out="6">' + box(10, 92, 120, 50, 'Voter secret', 'key of the notes') + arrow(130, 117, 150, 117, 'soft') + box(150, 84, 140, 66, 'Authentication', 'module for coins') + '</g>');
-    s += K('pers', 6, box(10, 92, 120, 50, 'Voter secret', 'a forum account', 'dash') + arrow(130, 117, 150, 117, 'soft') + box(150, 84, 140, 66, 'Authentication', 'module for persons', 'dash'));
-    s += K('border', 3, seg(310, 54, 310, 280, 'rule seal', 'stroke-dasharray="6 4"') + lab(300, 274, 'the border', 'seal', 'end'));
-    s += K('vote', 4, box(470, 128, 120, 44, 'Vote proof', 'reads one value') + arrow(442, 150, 468, 150, 'soft') + seg(530, 172, 530, 185, 'rule ink'));
-    s += K('ballot', 5, '<rect class="zone" x="326" y="60" width="268" height="214" rx="6"/>' + lab(336, 76, 'One ballot, sent once', 'ink') +
-      box(336, 216, 120, 44, 'Authentication', 'proof') + seg(220, 150, 220, 238, 'rule ink') + arrow(220, 238, 334, 238, 'soft'));
+    var s = '', redDash = 'style="fill:none;stroke:var(--shu);stroke-width:1;stroke-dasharray:4 3"';
+    // Today: two moments on a time axis.
+    s += K('t1', 1, lab(10, 52, 'Today', 'ink') + box(70, 26, 170, 44, '1. Register', 'on the vote chain', 'r-old'));
+    s += K('t2', 2, arrow(240, 48, 328, 48, 'soft') + lab(284, 40, 'wait', '', 'middle') + box(330, 26, 190, 44, '2. Vote', 'in a second message', 'r-old') +
+      '<path class="nofill st-ink" d="M155 76V84H425V76"/>' + lab(290, 98, 'linked in time', '', 'middle'));
+    // The rule between today and Sumi, and the one ballot.
+    s += K('rule', 3, seg(4, 112, 596, 112, 'rule seal', 'style="stroke:var(--shu);stroke-width:2"') + lab(10, 132, 'Sumi', 'seal') +
+      '<rect class="zone" x="332" y="124" width="262" height="170" rx="6"/>' + lab(342, 140, 'One ballot, sent once', 'ink'));
+    s += K('coin', 4, '<g data-out="8">' + box(56, 160, 110, 46, 'Voter secret', 'key of the notes') + arrow(166, 183, 178, 183, 'soft') +
+      '<rect x="174" y="146" width="142" height="74" rx="5" ' + redDash + '/>' + box(180, 152, 130, 62, 'Authentication', 'module for coins') + '</g>');
+    s += K('pers', 8, box(56, 160, 110, 46, 'Voter secret', 'a forum account', 'dash') + arrow(166, 183, 178, 183, 'soft') +
+      '<rect x="174" y="146" width="142" height="74" rx="5" ' + redDash + '/>' + box(180, 152, 130, 62, 'Authentication', 'module for persons', 'dash'));
+    s += K('vote', 6, box(470, 184, 118, 44, 'Vote proof', 'reads one value') + arrow(452, 206, 468, 206, 'soft') + seg(529, 228, 529, 238, 'rule ink'));
+    s += K('ap', 7, box(342, 240, 112, 44, 'Authentication', 'proof') + seg(245, 220, 245, 262, 'rule ink') + arrow(245, 262, 340, 262, 'soft'));
     player(host, {
-      w: 600, h: 284, label: 'The voter proves the right to vote inside the ballot. The vote proof reads only the hidden weight, so the module can change.', scene: s,
+      w: 600, h: 300, label: 'Today a voter registers, waits and votes in a second message. In Sumi one ballot carries the right to vote and the vote.', scene: s,
       tokens: {
-        tg: { k: 'pill', x: 300, y: 100, txt: 'anonymous tag' }, hw: { k: 'pill', x: 300, y: 150, txt: 'hidden weight' },
-        tg2: { k: 'pill', x: 300, y: 100, txt: 'anonymous tag' }, hw2: { k: 'pill', x: 300, y: 150, txt: 'hidden weight' },
-        ev: { k: 'pill', x: 530, y: 172, txt: 'encrypted vote' }
+        tg: { k: 'pill', x: 296, y: 170, txt: 'anonymous tag' }, hw: { k: 'pill', x: 296, y: 200, txt: 'hidden weight' },
+        tg2: { k: 'pill', x: 296, y: 170, txt: 'anonymous tag' }, hw2: { k: 'pill', x: 296, y: 200, txt: 'hidden weight' },
+        ev: { k: 'pill', x: 529, y: 230, txt: 'encrypted vote' }
       },
       steps: [
-        { cap: 'Today: register on the vote chain, wait, then vote in a second message.', at: 300, focus: ['today'] },
-        { cap: 'Here the voter secret, for coins the key of the notes, enters one module.', at: 300, focus: ['coin'] },
-        { cap: 'Only two values cross the border: an anonymous tag and the hidden weight.', at: 300, focus: ['coin', 'border'],
-          moves: [{ t: 'tg', p: [[300, 100], [390, 100]] }, { t: 'hw', p: [[300, 150], [390, 150]], d: 80 }] },
+        { cap: 'Today, step one: register on the vote chain.', at: 300, focus: ['t1'] },
+        { cap: 'Then wait, and vote in a second message, linked in time.', at: 300, focus: ['t1', 't2'] },
+        { cap: 'Sumi replaces both steps with one ballot, sent once.', at: 300, focus: ['rule'] },
+        { cap: 'The voter secret, for coins the key of the notes, enters one module.', at: 300, focus: ['coin'] },
+        { cap: 'Only two values leave the module: an anonymous tag and the hidden weight.', at: 300, focus: ['coin', 'rule'],
+          moves: [{ t: 'tg', p: [[296, 170], [400, 166]] }, { t: 'hw', p: [[296, 200], [400, 206]], d: 80 }] },
         { cap: 'The vote proof reads only the hidden weight and checks the encrypted vote.', at: 300, focus: ['vote'],
-          moves: [{ t: 'ev', p: [[530, 172], [530, 196]] }] },
-        { cap: 'Both proofs and the encrypted vote go into one ballot, sent once.', at: 300, focus: ['ballot', 'vote', 'coin'] },
-        { cap: 'A module for persons takes its place. The vote proof does not change.', at: 300, focus: ['pers', 'vote', 'border'], hide: ['tg', 'hw'],
-          moves: [{ t: 'tg2', p: [[300, 100], [390, 100]] }, { t: 'hw2', p: [[300, 150], [390, 150]], d: 80 }] }
+          moves: [{ t: 'ev', p: [[529, 230], [529, 252]] }] },
+        { cap: 'The authentication proof joins them. One ballot carries everything.', at: 300, focus: ['ap', 'rule', 'vote', 'coin'] },
+        { cap: 'A module for persons takes its place. The vote proof does not change.', at: 300, focus: ['pers', 'vote', 'rule'], hide: ['tg', 'hw'],
+          moves: [{ t: 'tg2', p: [[296, 170], [400, 166]] }, { t: 'hw2', p: [[296, 200], [400, 206]], d: 80 }] }
       ]
     });
   };
