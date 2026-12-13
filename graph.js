@@ -946,7 +946,7 @@
     { id: 'sumi', section: 'front', name: 'Sumi', views: [], screens: [
       { t: 'Sumi: a post-quantum, censorship-resistant voting system built on Zcash', front: true,
         x: ['Zcash coin holders vote in one step, and Zcash itself is the board.'],
-        list: ['No party can keep a vote out: the wallet sends the same ballot to several independent parties.', 'No single vote is ever decrypted, and the record stays secret against a quantum computer.', 'The vote lives on Zcash: Zcash is the board, so no new chain and no validators can censor it.', 'Trustees work alone: no key ceremony, no trusted setup. Anyone checks the result.'],
+        list: ['No party can keep a vote out: the wallet sends the same ballot to several independent parties.', 'Each choice stays secret, unlike today: no single vote is ever decrypted, and the record stays secret against a quantum computer.', 'The vote lives on Zcash: Zcash is the board, so no new chain and no validators can censor it.', 'Trustees work alone: no key ceremony, no trusted setup. Anyone checks the result.'],
         fig: 'frontPlay' }
     ] },
     { id: 'today', kick: 'The vote today', section: 'today', name: 'How it works today', views: ['today-2'], screens: [
