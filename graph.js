@@ -45,18 +45,18 @@
       'A server learns how a person voted, with no key at all.',
       'The reason: the amount of a piece is encrypted, and the choice is not. Without a relay, the server also sees the IP address. A party that sees the choice can also filter by it.',
       { fig: 'openChoice', cap: 'What a carrier sees: a piece of a vote today, and a ballot of Sumi.' },
-      { h: '4. The record does not stay secret' },
-      'Every vote of today can be read later. A quantum computer opens the recorded pieces.',
-      'The reason: the pieces are ElGamal ciphertexts on an elliptic curve, and the vote chain keeps them for all time.',
-      { fig: 'harvest', cap: 'A recorded vote stays on the chain. A later quantum computer opens a curve encryption, and a lattice encryption stays closed.' },
-      { h: '5. Nobody can check the inputs' },
+      { h: '4. Long-term identities, and no post-quantum cryptography' },
+      'Each key holder needs a long-term identity: a key that it registers on the vote chain and keeps from round to round.',
+      'The reason: the shares of each round key are stored on the chain, encrypted to these long-term keys. So whoever later gets seven long-term keys opens each past round.',
+      'The system uses no post-quantum cryptography. The votes are ElGamal ciphertexts on an elliptic curve, and the vote chain keeps them.',
+      'In Sumi a trustee keeps no long-term identity: it makes a new key for each round, and the encryption is post-quantum.',
+      { h: '5. Nobody can check the authorization' },
       'Nobody can check who has the right to vote. One party computes the set of spent notes, and no second party computes it again.',
       'If a spent note is missing from the set, it can register again, and the same coins vote two times. An independent check of the NU7 poll found no missing value.',
       { fig: 'spentSet', cap: 'One computation that nobody repeats today. In Sumi each party computes the same root itself.' },
       { h: '6. Every round needs a joint key ceremony' },
       'A round cannot open until every key holder has taken part in a joint key ceremony. The key they make together opens any single vote if seven of them work together.',
       'The reason: for each round, the key holders run a distributed key generation together. Each one must send a contribution and then an acknowledgement on the vote chain.',
-      'The shares of that key are stored on the chain, encrypted to the registered long-term key of each key holder. So a later break-in at seven of them opens each past round.',
       'In Sumi, [[trustees|each trustee stays isolated]]: no ceremony, no trusted setup and no channel between trustees.',
       { h: 'What changes in Sumi' },
       { ul: [
@@ -951,7 +951,7 @@
     ] },
     { id: 'today', kick: 'The vote today', section: 'today', name: 'How it works today', views: ['today-2'], screens: [
       { t: 'How coin holders vote today', x: ['Today one group stands between the voter and the result: it takes the vote, records it, and holds the key that opens it.'], fig: 'todayPlay' },
-      { t: 'What is wrong with it', x: ['One group holds every power over the vote, and no voter can check it.'], olist: ['A vote can be left out: the key holders decide what enters.', 'No separation of duties: one group runs every part.', 'Operators see each choice, so they can drop the votes for one option.', 'Every vote can be read later by a quantum computer.', 'Nobody can check who may vote: one party computes it.', 'Each round needs a joint key ceremony; seven can open any vote.'], fig: 'weakPlay', deeper: ['today-2'] }
+      { t: 'What is wrong with it', x: ['One group holds every power over the vote, and no voter can check it.'], olist: ['A vote can be left out: the key holders decide what enters.', 'No separation of duties: one group runs every part.', 'Operators see each choice, so they can drop the votes for one option.', 'Key holders need long-term identities, and nothing is post-quantum.', 'Nobody can check the authorization: one party computes who may vote.', 'Each round needs a joint key ceremony; seven can open any vote.'], fig: 'weakPlay', deeper: ['today-2'] }
     ] },
     { id: 'goals', kick: 'The guarantees', section: 'new', name: 'Guarantees', views: ['goals-2'], screens: [
       { t: 'What the system guarantees', x: ['Against a group that holds every power, the new vote keeps four promises. After the parties and the ballot, each promise has its own part.'], list: ['[[cast|Censorship resistant]]: no party can keep a ballot out.', '[[encryption|Private]]: no party sees a choice or a weight.', '[[pq|Post-quantum]]: a vote recorded today stays closed against a quantum computer.', '[[auth|Modular]]: the rule for who may vote can change, and the rest stays the same.'], fig: 'goalsPlay', deeper: ['goals-2'] }

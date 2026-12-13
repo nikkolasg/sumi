@@ -328,7 +328,7 @@
     s += mark(230, 24, '1', 1, 'chain') + mark(590, 90, '2', 2, 'group') + mark(390, 214, '3', 3, 'servers') + mark(390, 24, '4', 4, 'chain') + mark(140, 216, '5', 5, 'spent') + mark(580, 24, '6', 6, 'keys');
     // No animation: the figure shows every number at once. A pointer on an item of
     // the list beside it lights up the parts of the figure that the item names.
-    var focus = [['chain'], ['servers', 'chain', 'keys', 'group'], ['servers'], ['chain'], ['spent'], ['keys']];
+    var focus = [['chain'], ['servers', 'chain', 'keys', 'group'], ['servers'], ['keys', 'chain'], ['spent'], ['keys']];
     host.innerHTML = '<div class="play wk-static">' + W.svg(600, 290, 'The vote of today, with six numbered weak points. Point to an item of the list to see its part.', s) + '</div>';
     var svg = host.querySelector('svg'), sec = host.closest('section') || document;
     var parts = svg.querySelectorAll('[data-k]'), marks = svg.querySelectorAll('.wk');
