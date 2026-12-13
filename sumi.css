@@ -390,3 +390,9 @@ figcaption { font-size: .88rem; line-height: 1.5; color: var(--sumi-2); margin-t
   td { min-width: 6rem; }
   table { font-size: .88rem; }
 }
+
+/* The numbered list beside the figure of the weak points of today. */
+.wk-list { list-style: none; padding: 0; margin: 1rem 0 0; counter-reset: none; }
+.wk-list li { display: flex; gap: .7rem; align-items: baseline; padding: .2rem 0; border-top: 1px solid var(--line); font-size: .92rem; line-height: 1.36; transition: color .15s, background .15s; }
+.wk-list .wk-n { flex: 0 0 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--shu); color: #fff; font: 600 .78rem/1.35rem var(--sans); text-align: center; transform: translateY(.1rem); }
+.wk-list li.on { color: var(--sumi); background: rgba(195, 65, 42, .07); }

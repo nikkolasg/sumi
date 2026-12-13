@@ -330,13 +330,18 @@
       w: 600, h: 290, label: 'The same picture, with six weak points appearing one at a time.',
       scene: s,
       steps: [
-        { cap: '1. A vote can be left out unseen: key holders decide what enters.', at: 310, focus: ['chain'] },
-        { cap: '2. No separation of duties: one group runs servers, chain and key.', at: 400, focus: ['servers', 'chain', 'keys', 'group'] },
-        { cap: '3. Operators learn your choice: it travels in clear text.', at: 310, focus: ['servers'] },
-        { cap: '4. Every vote can be read later: quantum computers break curve encryption.', at: 310, focus: ['chain'] },
-        { cap: '5. Nobody can check who may vote: one party computes the spent coins.', at: 150, focus: ['spent'] },
-        { cap: '6. Each round waits for a joint key ceremony; seven can open any vote.', at: 420, focus: ['keys'] }
-      ]
+        { cap: '', ms: 1500, focus: ['chain'] },
+        { cap: '', ms: 1500, focus: ['servers', 'chain', 'keys', 'group'] },
+        { cap: '', ms: 1500, focus: ['servers'] },
+        { cap: '', ms: 1500, focus: ['chain'] },
+        { cap: '', ms: 1500, focus: ['spent'] },
+        { cap: '', ms: 1500, focus: ['keys'] }
+      ],
+      // The list beside the figure explains each number; light up its item.
+      onStep: function (root, k) {
+        var sec = host.closest('section') || document, li = sec.querySelectorAll('.wk-list li');
+        for (var i = 0; i < li.length; i++) li[i].classList.toggle('on', i + 1 === k);
+      }
     });
   };
 

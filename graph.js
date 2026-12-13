@@ -951,7 +951,7 @@
     ] },
     { id: 'today', kick: 'The vote today', section: 'today', name: 'How it works today', views: ['today-2'], screens: [
       { t: 'How coin holders vote today', x: ['Today one group stands between the voter and the result: it takes the vote, records it, and holds the key that opens it.'], fig: 'todayPlay' },
-      { t: 'What is wrong with it', x: ['This setup has one weak point: one group holds every power over the vote. It can leave a vote out, learn choices and open past rounds, and no voter can check it.'], fig: 'weakPlay', deeper: ['today-2'] }
+      { t: 'What is wrong with it', x: ['One group holds every power over the vote, and no voter can check it.'], olist: ['A vote can be left out: the key holders decide what enters.', 'No separation of duties: one group runs every part.', 'Operators learn each choice: it reaches them in clear text.', 'Every vote can be read later by a quantum computer.', 'Nobody can check who may vote: one party computes it.', 'Each round needs a joint key ceremony; seven can open any vote.'], fig: 'weakPlay', deeper: ['today-2'] }
     ] },
     { id: 'goals', kick: 'The guarantees', section: 'new', name: 'Guarantees', views: ['goals-2'], screens: [
       { t: 'Separate the ballots from the keys', big: true, p: 'That one group is the root of the problem. Whoever holds both the list of ballots and the key that opens them can leave a vote out and read the others.', m: 'Clerks hold the ballots and write receipts on Zcash. Trustees hold the decryption keys, each alone with no trusted setup, and never open a single vote.' },

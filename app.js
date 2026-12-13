@@ -213,6 +213,7 @@
     if (s.c) h += '<p class="beat beat-c">' + md(s.c, true) + '</p>';
     if (sc.kind === 'story') {
       h += (s.x || []).map(function (x, i) { return '<p class="' + (s.big ? 'stmt' : 'lead') + (i ? ' sub' : '') + '">' + md(x, true) + '</p>'; }).join('');
+      if (s.olist) h += '<ol class="wk-list">' + s.olist.map(function (x, i) { return '<li data-n="' + (i + 1) + '"><span class="wk-n">' + (i + 1) + '</span>' + md(x, true) + '</li>'; }).join('') + '</ol>';
       if (s.list) h += '<ul class="' + (s.big ? 'stmt-list' : 'perks') + '">' + s.list.map(function (x) { return '<li>' + md(x, true) + '</li>'; }).join('') + '</ul>';
       if (s.deeper) h += deeperLinks(s.deeper);
     } else {
