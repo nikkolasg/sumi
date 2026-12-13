@@ -399,3 +399,9 @@ figcaption { font-size: .88rem; line-height: 1.5; color: var(--sumi-2); margin-t
 
 /* The uniform label of a link to a deeper view. */
 .deeper-k { font: 600 .72rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--sumi-soft, #6f6a62); margin-right: .35rem; }
+
+/* The weak points of today: no animation; a pointer on a list item lights its part. */
+.wk-list li { cursor: default; }
+.dg .wk-on circle { r: 14; }
+.dg .wk-on text { font-size: 14px; }
+.wk-static { cursor: default; }

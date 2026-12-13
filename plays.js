@@ -326,23 +326,31 @@
     s += '<path class="wk-zone" data-in="2" data-k="group" d="M222 14H590V90H448V280H222Z"/>';
     s += K('spent', 5, box(20, 216, 120, 50, 'One party', 'spent coins list') + arrow(80, 216, 80, 168, 'soft'));
     s += mark(230, 24, '1', 1, 'chain') + mark(590, 90, '2', 2, 'group') + mark(390, 214, '3', 3, 'servers') + mark(390, 24, '4', 4, 'chain') + mark(140, 216, '5', 5, 'spent') + mark(580, 24, '6', 6, 'keys');
-    player(host, {
-      w: 600, h: 290, label: 'The same picture, with six weak points appearing one at a time.',
-      scene: s,
-      steps: [
-        { cap: '', ms: 1500, focus: ['chain'] },
-        { cap: '', ms: 1500, focus: ['servers', 'chain', 'keys', 'group'] },
-        { cap: '', ms: 1500, focus: ['servers'] },
-        { cap: '', ms: 1500, focus: ['chain'] },
-        { cap: '', ms: 1500, focus: ['spent'] },
-        { cap: '', ms: 1500, focus: ['keys'] }
-      ],
-      // The list beside the figure explains each number; light up its item.
-      onStep: function (root, k) {
-        var sec = host.closest('section') || document, li = sec.querySelectorAll('.wk-list li');
-        for (var i = 0; i < li.length; i++) li[i].classList.toggle('on', i + 1 === k);
+    // No animation: the figure shows every number at once. A pointer on an item of
+    // the list beside it lights up the parts of the figure that the item names.
+    var focus = [['chain'], ['servers', 'chain', 'keys', 'group'], ['servers'], ['chain'], ['spent'], ['keys']];
+    host.innerHTML = '<div class="play wk-static">' + W.svg(600, 290, 'The vote of today, with six numbered weak points. Point to an item of the list to see its part.', s) + '</div>';
+    var svg = host.querySelector('svg'), sec = host.closest('section') || document;
+    var parts = svg.querySelectorAll('[data-k]'), marks = svg.querySelectorAll('.wk');
+    function light(n) {
+      for (var a = 0; a < parts.length; a++) {
+        var on = !n || focus[n - 1].indexOf(parts[a].getAttribute('data-k')) >= 0;
+        parts[a].classList.toggle('pl-dim', !on);
       }
-    });
+      for (var b = 0; b < marks.length; b++) {
+        var mine = n && marks[b].textContent === String(n);
+        marks[b].classList.toggle('pl-dim', !!n && !mine);
+        marks[b].classList.toggle('wk-on', !!mine);
+      }
+    }
+    var li = sec.querySelectorAll('.wk-list li');
+    for (var c = 0; c < li.length; c++) (function (item, n) {
+      item.addEventListener('mouseenter', function () { item.classList.add('on'); light(n); });
+      item.addEventListener('mouseleave', function () { item.classList.remove('on'); light(0); });
+      item.addEventListener('focus', function () { item.classList.add('on'); light(n); });
+      item.addEventListener('blur', function () { item.classList.remove('on'); light(0); });
+      item.tabIndex = 0;
+    })(li[c], c + 1);
   };
 
   /* ---------------------------------------------------------- what we want */
