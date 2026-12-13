@@ -576,7 +576,7 @@
     // Today: two moments on a time axis.
     s += K('t1', 1, lab(10, 52, 'Today', 'ink') + box(70, 26, 170, 44, '1. Register', 'on the vote chain', 'r-old'));
     s += K('t2', 2, arrow(240, 48, 328, 48, 'soft') + lab(284, 40, 'wait', '', 'middle') + box(330, 26, 190, 44, '2. Vote', 'in a second message', 'r-old') +
-      '<path class="nofill st-ink" d="M155 76V84H425V76"/>' + lab(290, 98, 'linked in time', '', 'middle'));
+      '<path class="nofill st-ink" d="M155 76V84H425V76"/>' + lab(290, 98, 'linked in time, and the choice is in clear text', 'seal', 'middle'));
     // The rule between today and Sumi, and the one ballot.
     s += K('rule', 3, seg(4, 112, 596, 112, 'rule seal', 'style="stroke:var(--shu);stroke-width:2"') + lab(10, 132, 'Sumi', 'seal') +
       '<rect class="zone" x="332" y="124" width="262" height="170" rx="6"/>' + lab(342, 140, 'One ballot, sent once', 'ink'));
@@ -595,7 +595,7 @@
       },
       steps: [
         { cap: 'Today, step one: register on the vote chain.', at: 300, focus: ['t1'] },
-        { cap: 'Then wait, and vote in a second message, linked in time.', at: 300, focus: ['t1', 't2'] },
+        { cap: 'Then a second message, linked in time, carries the choice in clear text.', at: 300, focus: ['t1', 't2'] },
         { cap: 'Sumi replaces both steps with one ballot, sent once.', at: 300, focus: ['rule'] },
         { cap: 'The voter secret, for coins the key of the notes, enters one module.', at: 300, focus: ['coin'] },
         { cap: 'Only two values leave the module: an anonymous tag and the hidden weight.', at: 300, focus: ['coin', 'rule'],
