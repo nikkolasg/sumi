@@ -157,6 +157,7 @@
   function md(s, auto) {
     if (auto) s = autolink(s);
     s = esc(s);
+    s = s.replace(/\[\[(https:\/\/[^|\]]+)\|([^\]]+)\]\]/g, '<a class="ln ext" href="$1" target="_blank" rel="noopener">$2</a>');
     s = s.replace(/\[\[gloss:([a-z0-9-]+)\|([^\]]+)\]\]/g, function (m, k, w) { return '<a class="gl" href="' + resolve(terms[k].page).route + '" data-gloss="' + k + '">' + w + '</a>'; });
     s = s.replace(/\[\[([a-z0-9#-]+)\|([^\]]+)\]\]/g, function (m, id, t) {
       var r = resolve(id);
