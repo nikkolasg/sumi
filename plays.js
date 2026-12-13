@@ -402,17 +402,26 @@
     });
   };
   D.roleClerk = function (host) {
-    var s = K('clerk', 1, box(200, 24, 150, 56, 'Clerk', 'named for the round'));
-    s += K('zc', 3, box(200, 150, 150, 46, 'Zcash') + arrow(275, 80, 275, 150, 'soft'));
-    s += K('nokey', 4, lab(372, 56, 'no decryption key', 'seal'));
+    // A clerk gathers several ballots, hashes them into a small tree and writes
+    // only the root of the tree on Zcash: one record for many ballots.
+    var s = '<rect class="clerk-frame" x="130" y="14" width="300" height="198" rx="8"/>';
+    s += K('clerk', 1, box(130, 14, 300, 50, 'Clerk', 'named for the round'));
+    s += K('tree', 3, seg(200, 178, 240, 144, 'rule ink') + seg(280, 178, 240, 144, 'rule ink') + seg(240, 132, 296, 99, 'rule ink') + seg(360, 178, 304, 99, 'rule ink') +
+      '<rect class="tree-n" x="234" y="132" width="12" height="12" rx="1.5"/>' + '<rect class="tree-n" x="294" y="86" width="12" height="12" rx="1.5"/>' + lab(316, 96, 'root', '', 'start'));
+    s += K('zc', 4, box(462, 70, 118, 46, 'Zcash') + arrow(430, 92, 462, 92, 'soft'));
+    s += K('nokey', 5, lab(462, 160, 'no decryption key', 'seal'));
     player(host, {
-      w: 600, h: 206, label: 'A clerk holds every ballot, writes a receipt on Zcash and holds no decryption key.', scene: s,
-      tokens: { b: { k: 'ballot', x: 40, y: 52 }, r: { k: 'root', x: 292, y: 96 } },
+      w: 600, h: 226, label: 'A clerk gathers ballots into a small tree and writes only its root on Zcash.', scene: s,
+      tokens: {
+        b1: { k: 'ballot', x: 40, y: 60 }, b2: { k: 'ballot', x: 40, y: 112 }, b3: { k: 'ballot', x: 40, y: 164 },
+        r: { k: 'root', x: 300, y: 92 }
+      },
       steps: [
-        { cap: 'Everyone knows the clerks: the round file names them.', at: 275, focus: ['clerk'] },
-        { cap: 'It holds every ballot, so the data stays available.', at: 160, focus: ['clerk'], moves: [{ t: 'b', p: [[40, 52], [184, 52]] }] },
-        { cap: 'Its receipt on Zcash is public proof that it got the ballot.', at: 275, focus: ['clerk', 'zc'], moves: [{ t: 'r', p: [[292, 92], [292, 134]] }] },
-        { cap: 'It holds no decryption key, so it cannot read a ballot.', at: 420, focus: ['clerk', 'nokey'] }
+        { cap: 'Everyone knows the clerks: the round file names them.', at: 280, focus: ['clerk'] },
+        { cap: 'A clerk collects ballots and keeps every one available.', at: 280, focus: ['clerk'], moves: [{ t: 'b1', p: [[40, 60], [200, 186]] }, { t: 'b2', p: [[40, 112], [280, 186]] }, { t: 'b3', p: [[40, 164], [360, 186]] }] },
+        { cap: 'It hashes them into a small tree, up to one root.', at: 280, focus: ['clerk', 'tree'], show: ['r'] },
+        { cap: 'It writes only the root on Zcash: one record for many ballots.', at: 521, focus: ['tree', 'zc'], moves: [{ t: 'r', p: [[300, 92], [446, 92], [480, 93]] }] },
+        { cap: 'It holds no decryption key, so it cannot read a ballot.', at: 300, focus: ['clerk', 'nokey'] }
       ]
     });
   };
@@ -686,23 +695,28 @@
 
   /* ---------------------------------------------------------- the board: Zcash, the fingerprint and the clerks */
   D.boardChain = function (host) {
+    // Ballots are too large for a Zcash record, so they are hashed into a small
+    // tree and only its 32-byte root goes on Zcash; the ballots go to the clerks.
     var s = '';
-    s += K('zc', 1, box(200, 212, 380, 46, 'Zcash', 'the board: order, time, no rewrite'));
-    s += K('ballot', 2, box(20, 30, 140, 56, 'Ballot', 'about 214 kB'));
-    s += K('nofit', 2, check(262, 176, 2, true) + lab(282, 181, 'too large for a record', 'seal'));
-    s += K('clerks', 4, box(420, 24, 160, 74, 'Named clerks', ['hold every ballot', 'and serve it']));
+    s += K('zc', 1, box(140, 212, 440, 46, 'Zcash', 'the board: order, time, no rewrite'));
+    s += K('ballot', 2, lab(20, 26, 'Ballots, about 214 kB each'));
+    s += K('nofit', 2, check(170, 176, 2, true) + lab(190, 181, 'too large for a record', 'seal'));
+    s += K('tree', 3, seg(240, 143, 265, 124, 'rule ink') + seg(290, 143, 265, 124, 'rule ink') + seg(265, 112, 299, 94, 'rule ink') + seg(340, 143, 305, 94, 'rule ink') +
+      '<rect class="tree-n" x="259" y="112" width="12" height="12" rx="1.5"/><rect class="tree-n" x="296" y="82" width="12" height="12" rx="1.5"/>' + lab(314, 92, 'root', '', 'start'));
+    s += K('clerks', 5, box(420, 24, 160, 74, 'Named clerks', ['hold every ballot', 'and serve it']));
     player(host, {
-      w: 600, h: 268, label: 'Zcash is the board. A ballot does not fit on it, so only its fingerprint goes there. The ballot itself goes to the clerks, which then state on Zcash what they hold.', scene: s,
+      w: 600, h: 268, label: 'Ballots do not fit on Zcash. They are hashed into a small tree, only its root goes on Zcash, and the ballots go to the clerks.', scene: s,
       tokens: {
-        big: { k: 'ballot', x: 176, y: 58 }, fp: { k: 'pill', x: 176, y: 100, txt: '32 bytes' },
-        b2: { k: 'ballot', x: 176, y: 50 }, cert: { k: 'root', x: 500, y: 112 }
+        a1: { k: 'ballot', x: 60, y: 52 }, a2: { k: 'ballot', x: 60, y: 92 }, a3: { k: 'ballot', x: 60, y: 132 },
+        big: { k: 'ballot', x: 60, y: 92 }, fp: { k: 'pill', x: 302, y: 88, txt: '32 bytes' },
+        c1: { k: 'ballot', x: 240, y: 150 }, c2: { k: 'ballot', x: 290, y: 150 }, c3: { k: 'ballot', x: 340, y: 150 }
       },
       steps: [
         { cap: 'Zcash is the board: order, time, and a record nobody rewrites.', at: 390, focus: ['zc'] },
-        { cap: 'A ballot of about 214 kB does not fit in a Zcash record.', at: 220, focus: ['ballot', 'nofit', 'zc'], moves: [{ t: 'big', p: [[176, 58], [240, 140]] }] },
-        { cap: 'So only a 32-byte fingerprint of the ballots goes on Zcash.', at: 300, focus: ['ballot', 'zc'], hide: ['big'], moves: [{ t: 'fp', p: [[176, 100], [222, 194]] }] },
-        { cap: 'The ballot itself goes to the clerks, which keep it available.', at: 420, focus: ['ballot', 'clerks'], moves: [{ t: 'b2', p: [[176, 50], [404, 50]] }] },
-        { cap: 'After the round, the clerks state on Zcash what they hold.', at: 450, focus: ['clerks', 'zc'], moves: [{ t: 'cert', p: [[500, 112], [500, 196]] }] }
+        { cap: 'A ballot of about 214 kB does not fit in a Zcash record.', at: 200, focus: ['ballot', 'nofit', 'zc'], show: ['a1', 'a2', 'a3'], moves: [{ t: 'big', p: [[60, 92], [150, 160]] }] },
+        { cap: 'So the ballots are hashed into a small tree, up to one root.', at: 290, focus: ['ballot', 'tree'], hide: ['big'], moves: [{ t: 'a1', p: [[60, 52], [240, 150]] }, { t: 'a2', p: [[60, 92], [290, 150]] }, { t: 'a3', p: [[60, 132], [340, 150]] }] },
+        { cap: 'Only the 32-byte root goes on Zcash: one record for many ballots.', at: 380, focus: ['tree', 'zc'], moves: [{ t: 'fp', p: [[302, 88], [380, 88], [380, 194]] }] },
+        { cap: 'The ballots themselves go to the clerks, which keep them available.', at: 500, focus: ['tree', 'clerks'], moves: [{ t: 'c1', p: [[240, 150], [460, 116]] }, { t: 'c2', p: [[290, 150], [500, 116]] }, { t: 'c3', p: [[340, 150], [540, 116]] }] }
       ]
     });
   };

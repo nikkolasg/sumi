@@ -405,3 +405,7 @@ figcaption { font-size: .88rem; line-height: 1.5; color: var(--sumi-2); margin-t
 .dg .wk-on circle { r: 14; }
 .dg .wk-on text { font-size: 14px; }
 .wk-static { cursor: default; }
+
+/* The clerk figure: the frame of the clerk and the nodes of its small tree. */
+.dg .clerk-frame { fill: none; stroke: var(--line); stroke-width: 1.2; }
+.dg .tree-n { fill: #fff; stroke: var(--clerk); stroke-width: 1.4; }
