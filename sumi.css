@@ -367,6 +367,16 @@ figcaption { font-size: .88rem; line-height: 1.5; color: var(--sumi-2); margin-t
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- narrower screens ---------- */
+/* A medium window: the same text, a little smaller, so that a full screen fits without a scroll. */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .beat { font-size: 1rem; margin-bottom: .8rem; }
+  .beat-m { font-size: 1.06rem; }
+  .lead { font-size: 1.1rem; }
+  .perks li { font-size: .96rem; padding-top: .35rem; padding-bottom: .35rem; }
+  .scr-t h1 { font-size: clamp(1.6rem, 3.2vw, 2.3rem); }
+  .screen.front h1 { font-size: clamp(1.6rem, 2.6vw, 2rem); }
+  .screen.story.has-fig { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
 @media (max-width: 860px) {
   .secs { display: none; }
 }

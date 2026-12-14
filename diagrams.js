@@ -282,11 +282,10 @@
   D.trustee = function (host) {
     var s = '';
     s += box(10, 40, 140, 64, 'Before the round', 'one round key');
-    s += seg(150, 72, 210, 72, 'rule ink', 'stroke-dasharray="4 3"') + lab(180, 62, 'offline', '', 'middle');
-    s += box(210, 40, 140, 64, 'After the close', 'one sum, one proof');
+    s += seg(150, 72, 210, 72, 'rule ink', 'stroke-dasharray="4 3"');
+    s += box(210, 40, 140, 64, 'After the round', 'one total, one proof');
     s += seg(350, 72, 410, 72, 'rule ink', 'stroke-dasharray="4 3"');
     s += box(410, 40, 140, 64, 'After the result', 'it deletes the key');
-    s += lab(280, 136, 'No wallet connects to a trustee. A trustee sends no message to a different trustee.', '', 'middle');
     host.innerHTML = svg(560, 152, 'A trustee makes a round key before the round, publishes one sum with a proof after the close, and then deletes the key.', s);
   };
   D.plugin = function (host) {
