@@ -64,7 +64,7 @@
         'Clerks write [[receipts-1|receipts on Zcash]], so a received ballot cannot quietly vanish.',
         'A [[ballot-1|ballot]] is sealed, so no carrier learns a choice.',
         'The [[encryption-1|encryption]] is post-quantum.',
-        'Each party [[auth#3|computes the inputs itself]].',
+        'Each party [[inputs|computes the inputs itself]].',
         'Each trustee [[trustees|stays isolated]]: it makes its own key for one round, alone, with no ceremony and no trusted setup.'
       ] }
     ]
@@ -962,6 +962,9 @@
     { id: 'agree', kick: 'Goal 1, censorship resistant: agreement', section: 'new', name: 'Agreement', views: ['close-2'], screens: [
       { t: 'Count what a majority of clerks confirms', p: 'Each clerk keeps its own log of ballots, and two logs can differ. Everyone must agree on which ballots are available, or parties count different lists.', m: 'After a short delay, each of the N clerks states on Zcash which logs it holds in full. A log counts with a majority of the N.', c: 'The price: a dishonest majority of the clerks can still leave a ballot out or stop the count.', fig: 'closePlay', deeper: ['close-2'] }
     ] },
+    { id: 'inputs', kick: 'Goal 1, decentralized: who may vote', section: 'new', name: 'Who may vote', views: [], screens: [
+      { t: 'Let each party compute who may vote, from Zcash', p: 'One more list decides the vote: the set of spent coins, which says who may vote. Today one party computes it, and everyone must trust that party.', m: 'No party is trusted for it. Each trustee and each observer computes this set from its own Zcash node, and all get the same value.', fig: 'inputsPlay' }
+    ] },
     { id: 'encryption', kick: 'Goal 2, private: encryption', section: 'new', name: 'Encryption', views: ['encryption-2'], screens: [
       { t: 'Add up the votes while they are encrypted', p: 'The second promise: no party sees a choice or a weight. Today the weight is encrypted, but the choice travels in clear text: a carrier reads it, and can drop the votes for one option. Whoever can open a single vote also learns how a person voted.', m: 'The wallet encrypts the choice and the weight together. Each vote is split into shares and encrypted with a lattice encryption. Encrypted votes add up, and only the sum is ever decrypted.', c: 'The price: about 12 kB of ciphertext in each ballot, and one decryption covers at most about a million ballots.', fig: 'encAddPlay' }
     ] },
@@ -979,8 +982,7 @@
     ] },
     { id: 'auth', kick: 'Goal 5, modular: authentication', section: 'new', name: 'Authentication', views: ['plugin-2'], screens: [
       { t: 'Separate authentication from voting', big: true, p: 'The fifth promise: the rule for who may vote can change. If the vote proof reads the voter secret, each new rule needs a new vote proof.', m: 'The authentication proof gives two values: an anonymous tag, from the voter secret and the round, and the hidden weight. The vote proof only shows that the voter can open the hidden weight, and that the encrypted vote uses it.', c: 'So the secret can be the key of Zcash notes or an account of a person.', deeper: ['plugin-2'] },
-      { t: 'Prove the right to vote and vote in the same ballot', p: 'The right to vote is now one module of the ballot. Today a voter registers, then votes in a second message. The two are linked in time, and the choice is in clear text, so an operator learns who voted for what.', m: 'There is no registration step. The proof of eligibility travels inside the ballot, next to the encrypted vote.', c: 'The price: each ballot carries two proofs, about 114 kB and 87 kB.', fig: 'authFlow', deeper: ['plugin-2'] },
-      { t: 'Let each party compute the inputs itself', big: true, p: 'A module also needs public inputs, for coins the set of spent coins. Today nobody can check that set, which decides who may vote.', m: 'Each trustee and each observer computes this set from its own Zcash node, and all get the same value.' }
+      { t: 'Prove the right to vote and vote in the same ballot', p: 'The right to vote is now one module of the ballot. Today a voter registers, then votes in a second message. The two are linked in time, and the choice is in clear text, so an operator learns who voted for what.', m: 'There is no registration step. The proof of eligibility travels inside the ballot, next to the encrypted vote.', c: 'The price: each ballot carries two proofs, about 114 kB and 87 kB.', fig: 'authFlow', deeper: ['plugin-2'] }
     ] },
     { id: 'trust', kick: 'What we trust', section: 'new', name: 'What we trust', views: ['trust-2'], screens: [
       { t: 'What the clerks are trusted for', x: ['Censorship is blind: a ballot is fully encrypted and its tag is anonymous. A clerk that drops a ballot cannot aim at a voter or an option.', 'Censorship is also visible. A ballot seen on the network, or its fingerprint on Zcash, that no certified log holds is public evidence.', 'The count still trusts a majority of clerks to state truthfully which ballots they hold. A dishonest majority can leave ballots out or stop the count. It cannot read, change or forge a vote.'], fig: 'trustClerks', deeper: ['trust-2'] },

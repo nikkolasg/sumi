@@ -832,6 +832,22 @@
   };
 
   /* ---------------------------------------------------------- the result */
+  /* ---------------------------------------------------------- decentralized: each party computes who may vote */
+  D.inputsPlay = function (host) {
+    var X = [40, 230, 420], names = ['Trustee', 'Observer', 'Any party'], s = '';
+    s += K('zc', 1, box(200, 16, 200, 46, 'Zcash', 'the spent coins are public'));
+    s += K('p', 2, X.map(function (x, i) { return box(x, 130, 140, 46, names[i], 'its own Zcash node') + arrow(x + 70, 130, 300 + (i - 1) * 40, 64, 'soft'); }).join(''));
+    s += K('eq', 3, X.map(function (x) { return check(x + 34, 204, 3, false) + lab(x + 50, 209, 'same set', 'good'); }).join(''));
+    player(host, {
+      w: 600, h: 226, label: 'Each party computes the set of spent coins from its own Zcash node, and all get the same set.', scene: s,
+      steps: [
+        { cap: 'The set of spent coins says who may vote. It is public on Zcash.', at: 300, focus: ['zc'] },
+        { cap: 'Each party computes it from its own Zcash node.', at: 300, focus: ['zc', 'p'] },
+        { cap: 'All get the same set, so no party is trusted for it.', at: 300, focus: ['p', 'eq'] }
+      ]
+    });
+  };
+
   /* ---------------------------------------------------------- verifiable: the three checked steps */
   D.verifyPlay = function (host) {
     var s = '';
