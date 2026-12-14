@@ -702,7 +702,7 @@
     // Ballots are too large for a Zcash record, so they are hashed into a small
     // tree and only its 32-byte root goes on Zcash; the ballots go to the clerks.
     var s = '';
-    s += K('zc', 1, box(140, 212, 440, 46, 'Zcash', 'the board: order, time, no rewrite'));
+    s += K('zc', 1, box(140, 212, 440, 46, 'Zcash', 'the board'));
     s += K('ballot', 2, lab(20, 26, 'Ballots, about 214 kB each'));
     s += K('nofit', 2, check(170, 176, 2, true) + lab(190, 181, 'too large for a record', 'seal'));
     s += K('tree', 3, seg(240, 143, 265, 124, 'rule ink') + seg(290, 143, 265, 124, 'rule ink') + seg(265, 112, 299, 94, 'rule ink') + seg(340, 143, 305, 94, 'rule ink') +
@@ -716,7 +716,7 @@
         c1: { k: 'ballot', x: 240, y: 150 }, c2: { k: 'ballot', x: 290, y: 150 }, c3: { k: 'ballot', x: 340, y: 150 }
       },
       steps: [
-        { cap: 'Zcash is the board: order, time, and a record nobody rewrites.', at: 390, focus: ['zc'] },
+        { cap: 'Zcash already orders transactions, so it serves as the board.', at: 390, focus: ['zc'] },
         { cap: 'A ballot of about 214 kB does not fit in a Zcash record.', at: 200, focus: ['ballot', 'nofit', 'zc'], show: ['a1', 'a2', 'a3'], moves: [{ t: 'big', p: [[60, 92], [150, 160]] }] },
         { cap: 'So the ballots are hashed into a small tree, up to one root.', at: 290, focus: ['ballot', 'tree'], hide: ['big'], moves: [{ t: 'a1', p: [[60, 52], [240, 150]] }, { t: 'a2', p: [[60, 92], [290, 150]] }, { t: 'a3', p: [[60, 132], [340, 150]] }] },
         { cap: 'Only the 32-byte root goes on Zcash: one record for many ballots.', at: 380, focus: ['tree', 'zc'], moves: [{ t: 'fp', p: [[302, 88], [380, 88], [380, 194]] }] },

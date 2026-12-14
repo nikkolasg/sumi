@@ -1024,7 +1024,7 @@
     { id: 'sumi', section: 'front', name: 'Sumi', views: [], screens: [
       { t: 'Sumi: a post-quantum, censorship-resistant voting system built on Zcash', front: true,
         x: ['Zcash coin holders vote in one step.', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-0-index.md|Specifications]] · [[https://github.com/nikkolasg/halo2/tree/hinoki-recursion-showcase|Proofs: a fork of Hinoki]] · Code:\u00a0in\u00a0progress'],
-        list: ['Many parties carry each ballot: none can keep it out.', 'Unlike today, no single vote is ever decrypted.', 'Zcash is the board: no new chain, no new validators.', 'Trustees work alone: no key ceremony, no trusted setup.', 'Fast: a laptop makes a ballot in 4 seconds, and anyone checks it in 0.4 seconds.'],
+        list: ['Many parties carry each ballot: none can keep it out.', 'Unlike today, no single vote is ever decrypted.', 'The vote runs on Zcash and needs no chain of its own.', 'Trustees work alone: no key ceremony, no trusted setup.', 'Fast: a laptop makes a ballot in 4 seconds, and anyone checks it in 0.4 seconds.'],
         fig: 'frontPlay' }
     ] },
     { id: 'today', kick: 'The vote today', section: 'today', name: 'How it works today', views: ['today-2'], screens: [
@@ -1050,7 +1050,7 @@
       { t: 'Spread each ballot across independent nodes', p: 'Each of these ways in is one node, and any single node can drop a ballot. Today a carrier also sees the choice, so it can drop the votes for one option.', m: 'Nodes pass each valid ballot on, in the model of the Bitcoin peer-to-peer network. A node sees only an encrypted ballot, so it cannot pick which votes to drop.', c: 'The price: a node sees the IP address of a wallet that uses no relay.', fig: 'castPlay', deeper: ['cast-2'] }
     ] },
     { id: 'board', kick: 'Goal 1, censorship resistant: the board', section: 'new', name: 'The board', views: ['receipts-2'], screens: [
-      { t: 'Use Zcash as the board', big: true, p: 'The ballots now spread, so all parties need one shared record of them: a board. Today the board is a separate vote chain, run by the same group that holds the key.', m: 'Zcash gives the order, the time and a record that nobody rewrites. There is no new chain and no new validator.' },
+      { t: 'Use Zcash as the board', big: true, p: 'The ballots now spread, so all parties need one shared record of them: a board. Today the board is a separate vote chain, run by the same group that holds the key.', m: 'The clerks write their records as ordinary Zcash transactions. Zcash already orders transactions and gives each one a block height, and its miners cannot change a past block. So the vote needs no chain of its own.' },
       { t: 'Put only a fingerprint of the ballots on Zcash', p: 'Records on Zcash are small. A ballot is about 214 kB, and a record on Zcash carries a mark of 32 bytes.', m: 'A clerk writes a batch root on Zcash: one 32-byte fingerprint for many ballots.', c: 'The price: a fingerprint proves that a ballot existed, but nobody can count a fingerprint.', fig: 'boardChain' },
       { t: 'Add a data availability layer: the clerks', p: 'So someone must keep the ballots themselves. Everyone needs every counted ballot, or nobody can count.', m: 'A named, fixed set of clerks holds every ballot, serves it to anyone, and writes a receipt on Zcash at once.', c: 'The price: the ballots stay available only while enough clerks are honest.', fig: 'receiptsPlay', deeper: ['receipts-2'] }
     ] },
