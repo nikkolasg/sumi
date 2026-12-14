@@ -928,8 +928,8 @@
   var concepts = [
     { id: 'sumi', section: 'front', name: 'Sumi', views: [], screens: [
       { t: 'Sumi: a post-quantum, censorship-resistant voting system built on Zcash', front: true,
-        x: ['Zcash coin holders vote in one step.', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-0-index.md|Specifications]] · [[https://github.com/nikkolasg/halo2/tree/hinoki-recursion-showcase|Proof system: a fork of Hinoki]] · Implementation: work in progress'],
-        list: ['No party can keep a vote out: the wallet sends the same ballot to several independent parties.', 'Each choice stays secret, unlike today: no single vote is ever decrypted, and the encryption is post-quantum.', 'The vote lives on Zcash: Zcash is the board, so no new chain and no validators can censor it.', 'Trustees work alone: no key ceremony, no trusted setup. Anyone checks the result.'],
+        x: ['Zcash coin holders vote in one step.', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-0-index.md|Specifications]] · [[https://github.com/nikkolasg/halo2/tree/hinoki-recursion-showcase|Proofs: a fork of Hinoki]] · Code:\u00a0in\u00a0progress'],
+        list: ['Many parties carry each ballot: none can keep it out.', 'Unlike today, no single vote is ever decrypted.', 'Zcash is the board: no new chain, no new validators.', 'Trustees work alone: no key ceremony, no trusted setup.', 'Fast: a laptop makes a ballot in 4 seconds, and anyone checks it in 0.4 seconds.'],
         fig: 'frontPlay' }
     ] },
     { id: 'today', kick: 'The vote today', section: 'today', name: 'How it works today', views: ['today-2'], screens: [
