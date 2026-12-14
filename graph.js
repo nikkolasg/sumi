@@ -794,17 +794,16 @@
     needs: ['trust-1'],
     wide: true,
     body: [
-      'The first table assumes that the wallet sends through a relay that hides its IP address.',
+      'Today one committee of ten organisations runs the servers, the chain and the key. A server sees the IP address of a wallet that uses no relay.',
       { table: { head: ['Party', 'Today', 'Sumi'], rows: [
         ['The public', 'Each piece of a vote, with its choice', 'Each ballot: a tag, a hidden weight and encrypted shares'],
-        ['One server or node that gets the vote', 'The choice, and each piece that it gets', 'A sealed ballot'],
-        ['Six servers today, all nodes in Sumi', 'All pieces of each vote, grouped', 'Nothing more'],
-        ['Key holders below the threshold', 'Nothing', 'Nothing'],
-        ['Key holders at the threshold', '7 of 10: the balance and the choice of each vote', 'T trustees: the weight and the choice of each ballot'],
-        ['A later break-in at the key holders', 'Each past round opens', 'Nothing, if the keys were deleted'],
-        ['A later quantum computer', 'Each recorded vote opens', 'Nothing']
+        ['One operator that gets the vote', 'The choice, its pieces and the IP address', 'A sealed ballot and the IP address'],
+        ['Fewer than the threshold', 'Fewer than 7 of the 10: what their servers see', 'Fewer than T trustees: nothing'],
+        ['The threshold', '7 of the 10: the IP address, the balance and the choice of each voter', 'T trustees: the weight and the choice of a ballot, and no IP address'],
+        ['A later break-in', 'At 7 of the 10: each past round opens', 'At the trustees: nothing, if the keys were deleted'],
+        ['Post-quantum encryption', 'No', 'Yes']
       ] } },
-      'The row of the threshold is the same in both designs. A group that can count all ballots can also open one.',
+      'At the threshold, a group that can count all ballots can also open one. Today that group also sees the IP address, so it links a person to a vote.',
       { h: 'The cases that remain in Sumi' },
       { table: { head: ['Case', 'What leaks', 'What limits it'], rows: [
         ['T trustees that collude', 'The weight and the choice of each ballot, with no name', 'Isolated trustees, and a key for one round'],
