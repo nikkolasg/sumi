@@ -203,16 +203,16 @@
     s += box(26, 112, 218, 46, 'Validators', 'they run the vote chain');
     s += box(26, 166, 218, 46, 'Key holders', 'they decrypt');
     s += box(300, 40, 250, 62, 'Clerks and observers', 'meet the voter, hold no decryption key');
-    s += '<line class="rule ink" stroke-width="4" x1="300" y1="133" x2="550" y2="133" style="stroke-width:4"/>' + lab(425, 124, 'no key above this line, no voter below it', 'ink', 'middle');
+    s += '<line class="rule ink" stroke-width="4" x1="300" y1="133" x2="550" y2="133" style="stroke-width:4"/>' + lab(425, 124, 'Above the line nobody holds a key, and below it nobody meets a voter.', 'ink', 'middle');
     s += box(300, 164, 250, 62, 'Trustees', 'hold a key, meet no voter');
-    host.innerHTML = svg(560, 240, 'Today one group runs the servers, the chain and the key. In Sumi, clerks and observers meet the voter and trustees hold the keys.', s);
+    host.innerHTML = svg(560, 240, 'Today one group runs the servers, the chain and the key. In Sumi, clerks and observers receive the ballots and trustees hold the keys.', s);
   };
   D.voteChain = function (host) {
     var s = lab(10, 18, 'Today') + lab(300, 18, 'Sumi');
     s += box(10, 34, 100, 50, 'A piece', 'of a vote') + arrow(110, 59, 150, 59) + box(150, 30, 110, 58, 'Validators', 'two thirds decide', 'seal');
     s += arrow(205, 88, 205, 132) + box(150, 132, 110, 50, 'Vote chain', '', 'wash');
     s += lab(10, 150, 'left out:', 'seal') + lab(10, 164, 'no trace', 'seal');
-    s += box(300, 34, 100, 50, 'A ballot', 'sealed') + arrow(400, 59, 440, 59) + box(440, 30, 110, 58, 'Clerks', 'they write hashes');
+    s += box(300, 34, 100, 50, 'A ballot', 'encrypted') + arrow(400, 59, 440, 59) + box(440, 30, 110, 58, 'Clerks', 'they write hashes');
     s += arrow(495, 88, 495, 132) + box(440, 132, 110, 50, 'Zcash', 'one chain', 'ink');
     s += lab(300, 150, 'each party reads', 'good') + lab(300, 164, 'the same records', 'good');
     host.innerHTML = svg(560, 196, 'Today the validators decide what enters the vote chain. In Sumi clerks write hashes on Zcash and each party reads the same records.', s);
@@ -221,7 +221,7 @@
     var s = lab(10, 18, 'Today') + lab(10, 118, 'Sumi');
     s += box(10, 30, 150, 50, 'Curve encryption', 'recorded for all time') + arrow(160, 55, 205, 55) + box(205, 30, 150, 50, 'Quantum computer', 'reads the record') + arrow(355, 55, 400, 55, 'seal') + box(400, 30, 150, 50, 'Each vote opens', '', 'seal');
     s += box(10, 130, 150, 50, 'Lattice encryption', 'in each ballot') + arrow(160, 155, 205, 155) + box(205, 130, 150, 50, 'Quantum computer', 'reads the record') + arrow(355, 155, 400, 155, 'good') + box(400, 130, 150, 50, 'The vote stays closed', '', 'good');
-    host.innerHTML = svg(560, 196, 'A quantum computer opens a vote recorded with curve encryption. A vote with lattice encryption stays closed.', s);
+    host.innerHTML = svg(560, 196, 'A quantum computer breaks a vote recorded with curve encryption. A vote with lattice encryption stays closed.', s);
   };
   D.spentSet = function (host) {
     var s = lab(10, 18, 'Today') + lab(300, 18, 'Sumi');
@@ -297,8 +297,8 @@
     s += arrow(190, 65, 232, 108) + arrow(190, 181, 232, 138);
     s += box(232, 90, 120, 66, 'Two values', ['anonymous tag,', 'hidden weight'], 'seal');
     s += arrow(352, 123, 380, 123);
-    s += box(380, 62, 170, 122, 'The rest of the system', ['ballot, vote proof,', 'count, log on Zcash'], 'ink');
-    host.innerHTML = svg(560, 240, 'An authentication module gives only an anonymous tag and a hidden weight to the rest of the system. The ballot, the vote proof, the count and the log are the same for each module.', s);
+    s += box(380, 62, 170, 122, 'The rest of the system', ['ballot, vote proof,', 'count, list on Zcash'], 'ink');
+    host.innerHTML = svg(560, 240, 'An authentication module gives only an anonymous tag and a hidden weight to the rest of the system. The ballot, the vote proof, the count and the board are the same for each module.', s);
   };
   D.tag = function (host) {
     var s = lab(10, 18, 'The list, in its order');
@@ -321,7 +321,7 @@
     var s = '';
     s += box(10, 30, 110, 54, 'Wallet') + arrow(120, 57, 270, 57) + lab(195, 48, 'hash of my ballot', 'ink', 'middle');
     s += box(270, 30, 160, 54, 'Zcash', 'the round address', 'ink');
-    s += box(270, 130, 160, 54, 'Final list', 'from the certified logs') + lab(350, 202, 'my ballot is not in it', 'seal', 'middle');
+    s += box(270, 130, 160, 54, 'Final list', 'from the certified lists') + lab(350, 202, 'my ballot is not in it', 'seal', 'middle');
     s += box(10, 130, 150, 54, 'Any party', 'that holds the ballot') + arrow(160, 157, 270, 157, 'dash') + arrow(120, 130, 280, 86, 'dash');
     s += lab(10, 232, 'A valid ballot, its hash on Zcash, and a final list with no such ballot:') + lab(10, 245, 'the omission is public.');
     host.innerHTML = svg(560, 254, 'A wallet writes the hash of its ballot at the round address on Zcash. If the final list has no such ballot, any party that holds the ballot can show the omission.', s);
@@ -362,9 +362,9 @@
     s += box(340, 78, 120, 54, 'Node', 'clerk or observer') + arrow(460, 105, 500, 105);
     s += box(500, 84, 50, 42, 'peers', '', 'dash');
     s += lab(230, 152, 'sees the IP address', 'ink', 'middle') + lab(230, 166, 'not the ballot', '', 'middle');
-    s += lab(400, 152, 'sees the sealed ballot', 'ink', 'middle') + lab(400, 166, 'not the IP address', '', 'middle');
+    s += lab(400, 152, 'sees the encrypted ballot', 'ink', 'middle') + lab(400, 166, 'not the IP address', '', 'middle');
     s += lab(525, 152, 'see the', '', 'middle') + lab(525, 166, 'ballot only', '', 'middle');
-    host.innerHTML = svg(560, 180, 'With a relay, the relay sees the IP address and the node sees the sealed ballot. With no relay, the node sees both.', s);
+    host.innerHTML = svg(560, 180, 'With a relay, the relay sees the IP address and the node sees the encrypted ballot. With no relay, the node sees both.', s);
   };
   D.leafList = function (host) {
     var s = '';
@@ -415,7 +415,7 @@
       s += box(410, y, 140, 44, 'Trustee ' + k, 'opens it with its key');
     });
     s += '<path class="nofill st-line" stroke-dasharray="4 3" d="M330 47 H480 V90"/>' + lab(404, 38, 'each trustee also uses u', '', 'middle');
-    host.innerHTML = svg(560, 250, 'The wallet makes one shared part u and one encrypted share for each trustee. Each trustee opens only its own encrypted share.', s);
+    host.innerHTML = svg(560, 250, 'The wallet makes one shared part u and one encrypted share for each trustee. Each trustee decrypts only its own encrypted share.', s);
   };
 
   D.resultFlow = function (host) {
@@ -437,9 +437,9 @@
   D.roles = function (host) {
     var info = {
       wallet: ['The wallet', 'its notes, and the secret values of its ballot.', 'the round file, the records on Zcash and the result.', 'It never sends a ballot to a trustee. It pays no fee for a vote.'],
-      observer: ['An observer', 'every ballot, sealed.', 'a tag, a hash and encrypted shares. With no relay, also the IP address of a wallet that connects to it.', 'It never reads a choice or a weight. It writes nothing on Zcash.'],
-      clerk: ['A clerk', 'every ballot, sealed, and its own Zcash address.', 'the same as an observer.', 'It holds no decryption key. It runs no consensus protocol.'],
-      trustee: ['A trustee', 'one key, for one round.', 'every sealed ballot, and the total of its own shares.', 'It never meets a voter. It never opens a single ballot.']
+      observer: ['An observer', 'every ballot, encrypted.', 'a tag, a hash and encrypted shares. With no relay, also the IP address of a wallet that connects to it.', 'It never reads a choice or a weight. It writes nothing on Zcash.'],
+      clerk: ['A clerk', 'every ballot, encrypted, and its own Zcash address.', 'the same as an observer.', 'It holds no decryption key. It runs no consensus protocol.'],
+      trustee: ['A trustee', 'one key, for one round.', 'every encrypted ballot, and the total of its own shares.', 'No voter sends anything to it. It never decrypts a single ballot.']
     };
     var s = '';
     s += box(10, 130, 104, 56, 'Wallet', 'of the voter', '', 'data-r="wallet"');
@@ -583,7 +583,7 @@
     draw();
   };
 
-  /* ---------------------------------------------------------- receipts: three logs */
+  /* ---------------------------------------------------------- receipts: three lists */
   D.receipts = function (host) {
     var arrive = { A: 0, B: 0, C: 1, D: 3 };
     var sel = 'C', drop = false;
@@ -608,11 +608,11 @@
           s += box(x0 + w * cw + 8, y, cw - 20, 40, 'batch root', 'covers ' + items.join(', '), hot ? 'hot has' : '');
         }
       }
-      host.querySelector('[data-draw]').innerHTML = svg(560, 254, 'The logs of three clerks on Zcash over four posting windows. Each batch root covers the ballots that the clerk got in that window.', s);
+      host.querySelector('[data-draw]').innerHTML = svg(560, 254, 'The lists of three clerks on Zcash over four posting windows. Each batch root covers the ballots that the clerk got in that window.', s);
       var list = got.map(function (n) { return 'clerk ' + n; });
       var txt = list.length === 3 ? 'all three clerks' : list.join(' and ');
       host.querySelector('.readout').innerHTML = '<p>Ballot ' + sel + ' is under a batch root of ' + txt + '. Each of these roots is a receipt.' +
-        (drop ? ' Clerk 2 dropped the ballot, and the other logs still cover it.' : '') + (arrive[sel] === 3 ? '' : '') + '</p>' +
+        (drop ? ' Clerk 2 dropped the ballot, and the other lists still cover it.' : '') + (arrive[sel] === 3 ? '' : '') + '</p>' +
         '<p>In window 3 no new ballot came. So no clerk wrote a record, and no clerk paid a fee.</p>';
     }
     onChip(host, function (v, g, b) {
@@ -670,7 +670,7 @@
       for (j = 0; j < 5; j++) {
         var cxx = 268 + j * 60, ok = counts[j] >= 3;
         s += rect(cxx - 26, 22, 52, 296, ok ? 'fill-w1' : 'fill-paper', 'style="stroke:none"');
-        s += lab(cxx, 38, 'log ' + (j + 1), 'ink', 'middle');
+        s += lab(cxx, 38, 'list ' + (j + 1), 'ink', 'middle');
       }
       for (i = 0; i < 5; i++) {
         var y = 50 + i * 40;
@@ -682,22 +682,22 @@
         }
       }
       s += seg(14, 256, 550, 256, 'rule ink');
-      s += lab(14, 278, 'bits for each log') + lab(14, 304, 'majority: 3 of 5');
+      s += lab(14, 278, 'bits for each list') + lab(14, 304, 'majority: 3 of 5');
       for (j = 0; j < 5; j++) {
         var good = counts[j] >= 3;
         s += lab(268 + j * 60, 278, counts[j] + ' of 5', 'ink', 'middle');
         s += lab(268 + j * 60, 304, good ? 'counts' : 'dropped', good ? 'good' : 'seal', 'middle');
       }
-      host.querySelector('[data-draw]').innerHTML = svg(560, 322, 'A table of bits. Each row is the certificate of one clerk. Each column is the log of one clerk. A log is certified if 3 of 5 clerks set its bit.', s);
+      host.querySelector('[data-draw]').innerHTML = svg(560, 322, 'A table of bits. Each row is the certificate of one clerk. Each column is the list of one clerk. A list is certified if 3 of 5 clerks set its bit.', s);
       var honest = st.filter(function (a) { return a === 0; }).length;
       var hides = st.filter(function (a) { return a === 1; }).length;
       var msg;
       if (honest >= 3) {
-        msg = 'The honest clerks are a majority. Each log of an honest clerk is certified.' + (hides ? ' Each log with a hidden ballot is dropped, and its honest ballots count through the honest logs.' : '');
+        msg = 'The honest clerks are a majority. Each list of an honest clerk is certified.' + (hides ? ' Each list with a hidden ballot is dropped, and its honest ballots count through the honest lists.' : '');
       } else if (hides >= 3) {
-        msg = 'The dishonest clerks are a majority. They certify their own logs and drop the honest logs. A receipt or an open entry makes this visible. Nobody can force them to count a ballot.';
+        msg = 'The dishonest clerks are a majority. They certify their own lists and drop the honest lists. A receipt or an open entry makes this visible. Nobody can force them to count a ballot.';
       } else {
-        msg = 'No majority sets the bits of any log. No log is certified, so the final list has no ballot and the count stops. Absent or dishonest clerks can do this.';
+        msg = 'No majority sets the bits of any list. No list is certified, so the final list has no ballot and the count stops. Absent or dishonest clerks can do this.';
       }
       host.querySelector('.readout').innerHTML = '<p>' + msg + '</p><p>Each party reads these bits from Zcash. So each party gets the same answer.</p>';
     }
@@ -713,18 +713,18 @@
     function cell(x, y, t, cls) { return box(x, y, 44, 32, t, '', cls); }
     function draw() {
       var s = '';
-      s += '<rect class="nofill ' + (hide ? 'st-seal' : 'st-ink') + '" ' + (hide ? 'stroke-dasharray="5 4"' : '') + ' x="10" y="24" width="260" height="76" rx="3"/>' + lab(20, 42, 'Log of clerk 5');
+      s += '<rect class="nofill ' + (hide ? 'st-seal' : 'st-ink') + '" ' + (hide ? 'stroke-dasharray="5 4"' : '') + ' x="10" y="24" width="260" height="76" rx="3"/>' + lab(20, 42, 'List of clerk 5');
       s += cell(20, 54, 'A') + cell(72, 54, 'B') + cell(124, 54, 'X', hide ? 'seal dash' : '');
       s += lab(178, 74, hide ? 'X is hidden' : 'X is served', hide ? 'seal' : 'good');
-      s += '<rect class="nofill st-ink" x="10" y="134" width="260" height="76" rx="3"/>' + lab(20, 152, 'Logs of clerks 1 to 4');
+      s += '<rect class="nofill st-ink" x="10" y="134" width="260" height="76" rx="3"/>' + lab(20, 152, 'Lists of clerks 1 to 4');
       s += cell(20, 164, 'A') + cell(72, 164, 'B') + lab(130, 184, 'each one certified', 'good');
       s += arrow(270, 62, 340, 100, hide ? 'seal dash' : 'good') + arrow(270, 172, 340, 134, 'good');
       s += lab(282, 56, hide ? 'dropped' : 'certified', hide ? 'seal' : 'good');
       s += box(340, 84, 210, 66, 'Final list', hide ? 'A and B count' : 'A, B and X count', 'ink');
-      host.querySelector('[data-draw]').innerHTML = svg(560, 224, 'The log of clerk 5 holds the ballots A, B and X. The logs of clerks 1 to 4 hold A and B. The final list takes the ballots of the certified logs.', s);
+      host.querySelector('[data-draw]').innerHTML = svg(560, 224, 'The list of clerk 5 holds the ballots A, B and X. The lists of clerks 1 to 4 hold A and B. The final list takes the ballots of the certified lists.', s);
       host.querySelector('.readout').innerHTML = hide
-        ? '<p>No honest clerk holds X, so no honest clerk sets the bit of log 5. The whole log is dropped. A and B still count, because the honest logs hold them.</p>'
-        : '<p>Each honest clerk holds every ballot of log 5 and sets its bit. Log 5 is certified, and X counts too.</p>';
+        ? '<p>No honest clerk holds X, so no honest clerk sets the bit of list 5. The whole list is dropped. A and B still count, because the honest lists hold them.</p>'
+        : '<p>Each honest clerk holds every ballot of list 5 and sets its bit. List 5 is certified, and X counts too.</p>';
     }
     onChip(host, function (v) {
       hide = v === '1';
@@ -755,7 +755,7 @@
       else { left = '2 against 2: no root has a majority.'; leftOk = false; }
       s += lab(10, 252, left, leftOk ? 'ink' : 'seal');
       // right: bits
-      s += box(300, 26, 250, 50, 'Log of clerk 5', 'fixed on Zcash, it holds X', 'wash');
+      s += box(300, 26, 250, 50, 'List of clerk 5', 'fixed on Zcash, it holds X', 'wash');
       for (i = 0; i < 5; i++) {
         var bit = i === 4 ? 1 : (i < k ? 1 : 0), x = 304 + i * 50;
         s += rect(x, 100, 42, 42, bit ? 'fill-w2 st-ink' : 'fill-paper st-ink');
@@ -763,11 +763,11 @@
       }
       var bitsN = k + 1, cert = bitsN >= 3;
       s += lab(300, 190, bitsN + ' of 5 bits on Zcash', 'ink');
-      s += lab(300, 208, cert ? 'log 5 counts for every party' : 'log 5 counts for no party', cert ? 'good' : 'seal');
+      s += lab(300, 208, cert ? 'list 5 counts for every party' : 'list 5 counts for no party', cert ? 'good' : 'seal');
       s += lab(300, 252, 'Each party reads the same bits.', 'ink');
-      host.querySelector('[data-draw]').innerHTML = svg(560, 262, 'Left: four honest clerks each post the root of a full list, and the lists differ. Right: each clerk sets one bit for the log of clerk 5.', s);
+      host.querySelector('[data-draw]').innerHTML = svg(560, 262, 'Left: four honest clerks each post the root of a full list, and the lists differ. Right: each clerk sets one bit for the list of clerk 5.', s);
       var a = leftOk ? 'With roots of full lists, the honest clerks still reach a majority in this case.' : 'With roots of full lists, the honest clerks split, and no root wins. A second round of roots can be split in the same way.';
-      var b = cert ? 'With bits, log 5 is certified for every party. X counts, and the clerks that set the bit serve it.' : 'With bits, log 5 is dropped for every party. A, B and C still count through the honest logs.';
+      var b = cert ? 'With bits, list 5 is certified for every party. X counts, and the clerks that set the bit serve it.' : 'With bits, list 5 is dropped for every party. A, B and C still count through the honest lists.';
       host.querySelector('.readout').innerHTML = '<p>' + a + '</p><p>' + b + '</p>';
     }
     inp.addEventListener('input', draw);
@@ -944,8 +944,8 @@
   /* ---------------------------------------------------------- trust table */
   D.trust = function (host) {
     var rows = [
-      ['One dishonest clerk', 0, 0, 0, 0, 'It can drop the ballots that it gets. Other nodes pass them on. If it hides a ballot behind a batch root, its whole log is dropped. It cannot read a ballot, and it cannot make two parties compute two lists.'],
-      ['A majority of the clerks', 0, 1, 0, 1, 'It can leave out a ballot, because it does not certify the honest logs. It can also stop the close. It cannot read a ballot, change one or add a false one, and it cannot select by choice. A receipt or an open entry makes the omission visible.'],
+      ['One dishonest clerk', 0, 0, 0, 0, 'It can drop the ballots that it gets. Other nodes pass them on. If it hides a ballot behind a batch root, its whole list is dropped. It cannot read a ballot, and it cannot make two parties compute two lists.'],
+      ['A majority of the clerks', 0, 1, 0, 1, 'It can leave out a ballot, because it does not certify the honest lists. It can also stop the close. It cannot read a ballot, change one or add a false one, and it cannot select by choice. A receipt or an open entry makes the omission visible.'],
       ['One observer', 0, 0, 0, 0, 'It can only withhold data. Each party checks a ballot against its hash, and a result against its proofs.'],
       ['Fewer than T trustees', 0, 0, 0, 0, 'They learn nothing about a ballot. Their shares fit every possible vote.'],
       ['T trustees that collude', 1, 0, 0, 1, 'They can read the choice and the weight of each ballot, with no name. This leaves no trace. They cannot change the result, because each sum has a proof. They can decrypt early and learn partial results. The rules forbid it, and no mechanism enforces it.'],

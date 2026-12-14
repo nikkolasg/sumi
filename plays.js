@@ -255,7 +255,7 @@
     s += K('net', 2, '<rect class="zone" x="140" y="8" width="210" height="196" rx="6"/>' +
       [0, 1, 2].map(function (i) { return box(160, 18 + i * 42, 170, 32, 'Clerk ' + (i + 1)); }).join('') +
       box(160, 150, 170, 32, 'Observer', '', 'dash'));
-    s += K('zc', 3, box(140, 232, 300, 40, 'Zcash', 'the board'));
+    s += K('zc', 3, box(140, 232, 300, 40, 'Zcash', 'the public record of the vote'));
     // Each trustee stands alone: no frame joins them.
     s += K('tr', 4, ['1', '2', 'N'].map(function (k, i) { return box(462, 14 + i * 46, 116, 32, 'Trustee ' + k); }).join(''));
     s += K('res', 5, box(465, 190, 110, 40, 'Result', '', 'ink'));
@@ -273,18 +273,18 @@
       t0: { k: 'sum', x: 520, y: 148 }
     };
     player(host, {
-      w: 600, h: 280, label: 'The whole system: a wallet makes one encrypted ballot; many nodes take it; a 32-byte fingerprint goes on Zcash, the board; each trustee, alone, decrypts only a sum; anyone computes the result and verifies each step.',
+      w: 600, h: 280, label: 'The whole system: a wallet makes one encrypted ballot; many nodes take it; a 32-byte hash of the ballots goes on Zcash; each trustee, alone, decrypts only a sum; anyone computes the result and verifies each step.',
       scene: s, tokens: T,
       steps: [
-        { cap: 'A wallet makes one encrypted ballot. It needs no registration.', at: 120, focus: ['wallet'], show: ['b0'] },
-        { cap: 'Many independent nodes take it, so no party can keep it out.', at: 245, focus: ['wallet', 'net'], hide: ['b0'],
+        { cap: 'A wallet makes one encrypted ballot, which itself proves the right to vote.', at: 120, focus: ['wallet'], show: ['b0'] },
+        { cap: 'The wallet sends it to several independent nodes, so no single party can keep it out.', at: 245, focus: ['wallet', 'net'], hide: ['b0'],
           moves: [{ t: 'b1', p: [[124, 108], [150, 34]] }, { t: 'b2', p: [[124, 132], [150, 166]] }, { t: 'b3', p: [[150, 34], [150, 76]], d: 300 }, { t: 'b4', p: [[150, 166], [150, 118]], d: 300 }] },
-        { cap: 'A 32-byte fingerprint goes on Zcash, the board.', at: 290, focus: ['net', 'zc'],
+        { cap: 'Some nodes, the clerks, write on Zcash one 32-byte hash for each batch of ballots.', at: 290, focus: ['net', 'zc'],
           moves: [{ t: 'r0', p: [[342, 34], [380, 34], [380, 220]] }, { t: 'r1', p: [[342, 76], [400, 76], [400, 220]], d: 60 }, { t: 'r2', p: [[342, 118], [420, 118], [420, 220]], d: 120 }] },
-        { cap: 'Each trustee decrypts only a sum, never a single vote.', at: 470, focus: ['tr', 'zc'], hide: ['r0', 'r1', 'r2'],
+        { cap: 'Each trustee decrypts only its total, a share of the sum over all ballots, and never a single vote.', at: 470, focus: ['tr', 'zc'], hide: ['r0', 'r1', 'r2'],
           moves: [{ t: 's0', p: [[392, 30], [452, 30]] }, { t: 's1', p: [[392, 76], [452, 76]], d: 60 }, { t: 's2', p: [[392, 122], [452, 122]], d: 120 }] },
-        { cap: 'Anyone computes the result from the published totals.', at: 470, focus: ['tr', 'res'], moves: [{ t: 't0', p: [[520, 148], [520, 180]] }] },
-        { cap: 'Each step carries a proof, so anyone verifies the result.', at: 470, focus: ['res', 'ver'] }
+        { cap: 'Anyone combines the published totals of the trustees into the result.', at: 470, focus: ['tr', 'res'], moves: [{ t: 't0', p: [[520, 148], [520, 180]] }] },
+        { cap: 'Each step comes with a proof, so anyone can verify the result.', at: 470, focus: ['res', 'ver'] }
       ]
     });
   };
@@ -311,15 +311,15 @@
       tokens: { reg: { k: 'ballot', x: 152, y: 126 }, p1: { k: 'piece', x: 150, y: 160 }, p2: { k: 'piece', x: 150, y: 164 }, p3: { k: 'piece', x: 150, y: 168 }, sum: { k: 'sum', x: 398, y: 94 } },
       steps: [
         { cap: 'The voter starts with a wallet.', at: 80, focus: ['wallet'] },
-        { cap: 'Ten submission servers stand between the voter and the record.', at: 310, focus: ['servers'] },
+        { cap: 'Ten submission servers, run by the committee, receive the votes.', at: 310, focus: ['servers'] },
         { cap: 'A separate vote chain is the only record of the votes.', at: 310, focus: ['chain'] },
-        { cap: 'Ten key holders share the one key that opens the result.', at: 520, focus: ['keys'] },
-        { cap: '1. Register: the right to vote is proven on that chain.', at: 200, focus: ['wallet', 'chain'], moves: [{ t: 'reg', p: [[152, 126], [216, 76]] }] },
-        { cap: '2. Split and deliver: the vote reaches the servers in 16 pieces.', at: 200, focus: ['wallet', 'servers'], hide: ['reg'],
+        { cap: 'The same ten organisations share the one key that decrypts the result.', at: 520, focus: ['keys'] },
+        { cap: 'First, the wallet proves on the vote chain that it holds unspent notes.', at: 200, focus: ['wallet', 'chain'], moves: [{ t: 'reg', p: [[152, 126], [216, 76]] }] },
+        { cap: 'Then it sends the choice in clear text and its weight in 16 encrypted pieces.', at: 200, focus: ['wallet', 'servers'], hide: ['reg'],
           moves: [{ t: 'p1', p: [[150, 160], [214, 226]] }, { t: 'p2', p: [[150, 164], [214, 242]], d: 100 }, { t: 'p3', p: [[150, 168], [214, 258]], d: 200 }] },
-        { cap: '3. Post and add: the servers and the chain decide what is recorded.', at: 310, focus: ['servers', 'chain'],
+        { cap: 'The committee, through its servers and its chain, decides which pieces are recorded.', at: 310, focus: ['servers', 'chain'],
           moves: [{ t: 'p1', p: [[214, 226], [292, 200], [292, 100]] }, { t: 'p2', p: [[214, 242], [292, 206], [292, 116]], d: 75 }, { t: 'p3', p: [[214, 258], [292, 212], [292, 132]], d: 150 }] },
-        { cap: '4. Decrypt: the result exists only when seven of ten key holders agree.', at: 480, focus: ['keys', 'result'], hide: ['p1', 'p2', 'p3'],
+        { cap: 'The result exists only when seven of the ten key holders decrypt it together.', at: 480, focus: ['keys', 'result'], hide: ['p1', 'p2', 'p3'],
           moves: [{ t: 'sum', p: [[398, 94], [540, 94], [540, 196]] }] }
       ]
     });
@@ -359,7 +359,7 @@
   /* ---------------------------------------------------------- what we want */
   D.goalsPlay = function (host) {
     var g = [
-      ['1. Censorship resistant', 'decentralized', 'Many independent parties carry ballots.', 'No single one can keep a ballot out.'],
+      ['1. Censorship resistant', 'decentralized', 'Many independent parties pass on ballots.', 'No single one can keep a ballot out.'],
       ['2. Private', '', 'No party sees a choice', 'or a weight.'],
       ['3. Verifiable', '', 'Anyone checks each step,', 'from each ballot to the result.'],
       ['4. Post-quantum', '', 'A vote recorded today stays closed', 'against a quantum computer.'],
@@ -384,8 +384,8 @@
       w: 600, h: 160, label: 'The wallet makes one ballot and sends it.', scene: s,
       tokens: { b: { k: 'ballot', x: 372, y: 68 } },
       steps: [
-        { cap: 'The voter relies only on its own wallet.', at: 275, focus: ['wallet'] },
-        { cap: 'It builds the whole ballot itself, then sends it out.', at: 380, focus: ['wallet', 'send'], moves: [{ t: 'b', p: [[372, 68], [540, 68]] }] }
+        { cap: 'The voter uses only its own wallet.', at: 275, focus: ['wallet'] },
+        { cap: 'The wallet builds the whole ballot on the device, then sends it out.', at: 380, focus: ['wallet', 'send'], moves: [{ t: 'b', p: [[372, 68], [540, 68]] }] }
       ]
     });
   };
@@ -398,10 +398,10 @@
       w: 600, h: 164, label: 'An observer receives a ballot, checks it and passes it on.', scene: s,
       tokens: { b: { k: 'ballot', x: 40, y: 68 }, c1: { k: 'ballot', x: 362, y: 58 }, c2: { k: 'ballot', x: 362, y: 106 } },
       steps: [
-        { cap: 'Anyone can run an observer: no permission is needed.', at: 275, focus: ['obs'] },
-        { cap: 'It receives a ballot,', at: 120, focus: ['obs', 'in'], moves: [{ t: 'b', p: [[40, 68], [184, 68]] }] },
-        { cap: 'checks both of its proofs,', at: 275, focus: ['obs', 'chk'] },
-        { cap: 'and passes it on, so many copies exist.', at: 420, focus: ['obs', 'peers'], moves: [{ t: 'c1', p: [[362, 58], [452, 30]] }, { t: 'c2', p: [[362, 106], [452, 136]], d: 75 }] }
+        { cap: 'Anyone can run an observer, and no permission is needed.', at: 275, focus: ['obs'] },
+        { cap: 'The observer receives a ballot.', at: 120, focus: ['obs', 'in'], moves: [{ t: 'b', p: [[40, 68], [184, 68]] }] },
+        { cap: 'It checks both proofs of the ballot.', at: 275, focus: ['obs', 'chk'] },
+        { cap: 'It passes the ballot on, so many copies exist.', at: 420, focus: ['obs', 'peers'], moves: [{ t: 'c1', p: [[362, 58], [452, 30]] }, { t: 'c2', p: [[362, 106], [452, 136]], d: 75 }] }
       ]
     });
   };
@@ -421,10 +421,10 @@
         r: { k: 'root', x: 300, y: 92 }
       },
       steps: [
-        { cap: 'Everyone knows the clerks: the round file names them.', at: 280, focus: ['clerk'] },
-        { cap: 'A clerk collects ballots and keeps every one available.', at: 280, focus: ['clerk'], moves: [{ t: 'b1', p: [[40, 60], [200, 186]] }, { t: 'b2', p: [[40, 112], [280, 186]] }, { t: 'b3', p: [[40, 164], [360, 186]] }] },
-        { cap: 'It hashes them into a small tree, up to one root.', at: 280, focus: ['clerk', 'tree'], show: ['r'] },
-        { cap: 'It writes only the root on Zcash: one record for many ballots.', at: 521, focus: ['tree', 'zc'], moves: [{ t: 'r', p: [[300, 92], [446, 92], [480, 93]] }] },
+        { cap: 'Everyone knows the clerks, because the round file names them.', at: 280, focus: ['clerk'] },
+        { cap: 'A clerk collects ballots and keeps every one of them available.', at: 280, focus: ['clerk'], moves: [{ t: 'b1', p: [[40, 60], [200, 186]] }, { t: 'b2', p: [[40, 112], [280, 186]] }, { t: 'b3', p: [[40, 164], [360, 186]] }] },
+        { cap: 'It hashes the ballots into a small tree with one root.', at: 280, focus: ['clerk', 'tree'], show: ['r'] },
+        { cap: 'It writes only the root on Zcash, so one record covers many ballots.', at: 521, focus: ['tree', 'zc'], moves: [{ t: 'r', p: [[300, 92], [446, 92], [480, 93]] }] },
         { cap: 'It holds no decryption key, so it cannot read a ballot.', at: 300, focus: ['clerk', 'nokey'] }
       ]
     });
@@ -436,9 +436,9 @@
       w: 600, h: 150, label: 'A trustee holds its own key and never meets a voter.', scene: s,
       tokens: { key: { k: 'key', x: 430, y: 68 }, b: { k: 'ballot', x: 40, y: 68 } },
       steps: [
-        { cap: 'A trustee can open the count, never a single vote.', at: 335, focus: ['tr'] },
-        { cap: 'Its key is its own and lives for one round only.', at: 420, focus: ['tr'], show: ['key'] },
-        { cap: 'No wallet reaches it, so it never learns who voted.', at: 300, focus: ['tr', 'wall'], moves: [{ t: 'b', p: [[40, 68], [180, 68]] }] }
+        { cap: 'A trustee decrypts only its share of the sum of the ballots, never a single vote.', at: 335, focus: ['tr'] },
+        { cap: 'It makes its own key and uses that key for one round only.', at: 420, focus: ['tr'], show: ['key'] },
+        { cap: 'No wallet connects to a trustee, so the trustee never learns who voted.', at: 300, focus: ['tr', 'wall'], moves: [{ t: 'b', p: [[40, 68], [180, 68]] }] }
       ]
     });
   };
@@ -459,11 +459,11 @@
       w: 600, h: 270, label: 'The four roles together: a ballot goes from the wallet to the clerks and observers; clerks write receipts on Zcash; trustees fetch the ballots.',
       scene: s, tokens: T,
       steps: [
-        { cap: 'No party both meets the voter and holds a key.', at: 300 },
-        { cap: 'The ballot enters at two parties, so neither can stop it alone.', at: 200, focus: ['wallet', 'net'], moves: [{ t: 'b1', p: [[124, 140], [172, 43]] }, { t: 'b2', p: [[124, 150], [172, 193]], d: 75 }] },
-        { cap: 'Every clerk and observer holds a copy, so the ballot cannot vanish.', at: 260, focus: ['net'], moves: [{ t: 'b3', p: [[172, 43], [172, 93]] }, { t: 'b4', p: [[172, 193], [172, 143]] }, { t: 'b5', p: [[172, 193], [172, 237]] }] },
-        { cap: 'Each clerk writes a receipt on Zcash: public proof that it holds it.', at: 420, focus: ['net', 'zc'], moves: [{ t: 'r1', p: [[352, 43], [416, 36]] }, { t: 'r2', p: [[352, 93], [416, 60]], d: 75 }, { t: 'r3', p: [[352, 143], [416, 84]], d: 150 }] },
-        { cap: 'The trustees fetch the ballots at the end. They never meet the voter.', at: 420, focus: ['net', 'tr'], moves: [{ t: 'f1', p: [[360, 236], [404, 236], [404, 155], [432, 155]] }, { t: 'f2', p: [[360, 236], [404, 236], [404, 195], [432, 195]], d: 75 }, { t: 'f3', p: [[360, 236], [432, 235]], d: 150 }] }
+        { cap: 'No party both receives ballots from voters and holds a decryption key.', at: 300 },
+        { cap: 'The wallet sends the ballot to two parties, so one party cannot stop it.', at: 200, focus: ['wallet', 'net'], moves: [{ t: 'b1', p: [[124, 140], [172, 43]] }, { t: 'b2', p: [[124, 150], [172, 193]], d: 75 }] },
+        { cap: 'The honest nodes pass the ballot on, so the honest clerks and observers store a copy.', at: 260, focus: ['net'], moves: [{ t: 'b3', p: [[172, 43], [172, 93]] }, { t: 'b4', p: [[172, 193], [172, 143]] }, { t: 'b5', p: [[172, 193], [172, 237]] }] },
+        { cap: 'Each clerk writes a receipt on Zcash, a public record that it received the ballot.', at: 420, focus: ['net', 'zc'], moves: [{ t: 'r1', p: [[352, 43], [416, 36]] }, { t: 'r2', p: [[352, 93], [416, 60]], d: 75 }, { t: 'r3', p: [[352, 143], [416, 84]], d: 150 }] },
+        { cap: 'The trustees fetch the ballots at the end, and no voter ever contacts them.', at: 420, focus: ['net', 'tr'], moves: [{ t: 'f1', p: [[360, 236], [404, 236], [404, 155], [432, 155]] }, { t: 'f2', p: [[360, 236], [404, 236], [404, 195], [432, 195]], d: 75 }, { t: 'f3', p: [[360, 236], [432, 235]], d: 150 }] }
       ]
     });
   };
@@ -479,11 +479,11 @@
     player(host, {
       w: 600, h: 292, label: 'One ballot: the encrypted vote, two proofs, a tag, and a seal.', scene: s,
       steps: [
-        { cap: 'The vote, encrypted: nobody can read it.', at: 300, focus: ['enc'] },
-        { cap: 'It proves the right to vote and its weight, with no name.', at: 232, focus: ['p1'] },
-        { cap: 'A vote with a wrong weight fails this proof.', at: 367, focus: ['p2'] },
-        { cap: 'No voter counts twice: only the first ballot with a tag counts.', at: 270, focus: ['tag'] },
-        { cap: 'No name, no signature, and anyone can check it with public data.', at: 300, focus: ['seal', 'enc', 'p1', 'p2', 'tag'] }
+        { cap: 'The vote is encrypted, so nobody can read it.', at: 300, focus: ['enc'] },
+        { cap: 'The authentication proof shows the right to vote and its weight, without a name.', at: 232, focus: ['p1'] },
+        { cap: 'The vote proof fails if the vote does not use the weight that the authentication proof shows.', at: 367, focus: ['p2'] },
+        { cap: 'Only the first ballot with a given tag counts, so no voter counts twice.', at: 270, focus: ['tag'] },
+        { cap: 'The ballot holds no name and no signature, and anyone can check it with public data.', at: 300, focus: ['seal', 'enc', 'p1', 'p2', 'tag'] }
       ]
     });
   };
@@ -494,16 +494,16 @@
     s += K('a', 1, box(20, 30, 130, 50, 'Voter A', 'vote: 3', 'r-wallet'));
     s += K('b', 2, box(20, 184, 130, 50, 'Voter B', 'vote: 4', 'r-wallet'));
     s += K('sum', 4, '<g data-out="5">' + lab(300, 168, 'still encrypted', 'ink', 'middle') + '</g>');
-    s += K('tr', 5, box(450, 104, 130, 56, 'Trustee', 'opens only sums') + lab(515, 184, 'the sum: 7', 'good', 'middle'));
+    s += K('tr', 5, box(450, 104, 130, 56, 'Trustee', 'decrypts only sums') + lab(515, 184, 'the sum: 7', 'good', 'middle'));
     player(host, {
       w: 600, h: 250, label: 'Two encrypted votes add into one encrypted sum, and the trustee opens only the sum.', scene: s,
       tokens: { ca: { k: 'ct', x: 196, y: 55, txt: 'E(3)' }, cb: { k: 'ct', x: 196, y: 209, txt: 'E(4)' }, cs: { k: 'ct', x: 300, y: 132, txt: 'E(7)' } },
       steps: [
-        { cap: 'Voter A encrypts the vote 3. Nobody can read it now.', at: 120, focus: ['a'], show: ['ca'] },
-        { cap: 'Voter B encrypts the vote 4.', at: 120, focus: ['b'], show: ['cb'] },
-        { cap: 'Anyone adds the two encrypted votes without opening them.', at: 300, focus: ['a', 'b'], moves: [{ t: 'ca', p: [[196, 55], [300, 106]] }, { t: 'cb', p: [[196, 209], [300, 158]] }] },
-        { cap: 'The result is one encrypted sum, E(7), holding 3 + 4.', at: 300, focus: ['sum'], hide: ['ca', 'cb'], show: ['cs'] },
-        { cap: 'The trustee opens only the sum, 7, never a single vote.', at: 420, focus: ['tr'], moves: [{ t: 'cs', p: [[300, 132], [414, 132]] }] }
+        { cap: 'Voter A encrypts a weight of 3 for one option. Nobody can read it now.', at: 120, focus: ['a'], show: ['ca'] },
+        { cap: 'Voter B encrypts a weight of 4 for the same option.', at: 120, focus: ['b'], show: ['cb'] },
+        { cap: 'Anyone adds the two encrypted votes without decrypting them.', at: 300, focus: ['a', 'b'], moves: [{ t: 'ca', p: [[196, 55], [300, 106]] }, { t: 'cb', p: [[196, 209], [300, 158]] }] },
+        { cap: 'The result is one encrypted sum, E(7), which holds 3 + 4.', at: 300, focus: ['sum'], hide: ['ca', 'cb'], show: ['cs'] },
+        { cap: 'The trustees reveal only the sum, 7, and never a single vote.', at: 420, focus: ['tr'], moves: [{ t: 'cs', p: [[300, 132], [414, 132]] }] }
       ]
     });
   };
@@ -522,11 +522,11 @@
         ok: { k: 'pill', x: 470, y: 200, txt: '7, proof for E(7)' }, b1: { k: 'bad', x: 470, y: 232, txt: '8, no valid proof' }, b2: { k: 'bad', x: 470, y: 264, txt: '3, a proof for E(3)' }
       },
       steps: [
-        { cap: 'The counted ballots are public: their list is fixed on Zcash.', at: 160, focus: ['list'], show: ['c3', 'c4'] },
-        { cap: 'Anyone adds them: E(3) + E(4) = E(7). Nobody is trusted for it.', at: 200, focus: ['any'], hide: ['c3', 'c4'], show: ['cs'] },
-        { cap: 'The trustee publishes 7 with a proof for that E(7): accepted.', at: 420, focus: ['tr', 'ok', 'any'], show: ['ok'] },
-        { cap: 'A false total, 8, has no valid proof for E(7): refused.', at: 420, focus: ['no1'], show: ['b1'] },
-        { cap: 'The total of another sum, E(3) alone, fits no proof for E(7): refused.', at: 420, focus: ['no2'], show: ['b2'] }
+        { cap: 'The counted ballots are public, and the certificates on Zcash fix their list.', at: 160, focus: ['list'], show: ['c3', 'c4'] },
+        { cap: 'Anyone adds them, E(3) + E(4) = E(7), and nobody is trusted for this.', at: 200, focus: ['any'], hide: ['c3', 'c4'], show: ['cs'] },
+        { cap: 'The trustee publishes 7 with a proof for E(7), and the proof is accepted.', at: 420, focus: ['tr', 'ok', 'any'], show: ['ok'] },
+        { cap: 'A false total, 8, has no valid proof for E(7), so it is refused.', at: 420, focus: ['no1'], show: ['b1'] },
+        { cap: 'The total of another sum, E(3), has no proof for E(7), so it is refused.', at: 420, focus: ['no2'], show: ['b2'] }
       ]
     });
   };
@@ -540,12 +540,12 @@
     s += K('open', 4, arrow(260, 212, 150, 88, 'soft') + lab(105, 106, 'opened', 'seal', 'middle') + check(206, 59, 4, true) +
       arrow(340, 220, 398, 200, 'soft') + R.map(function (r, i) { return check(380, 59 + i * 60, 4); }).join('') + lab(470, 226, 'stay closed', 'good'));
     player(host, {
-      w: 600, h: 270, label: 'A quantum computer can later open a curve encryption. The lattice encryption, the hash proofs and the post-quantum signatures stay closed.', scene: s,
+      w: 600, h: 270, label: 'A quantum computer can break a curve encryption. The lattice encryption, the hash proofs and the post-quantum signatures stay closed.', scene: s,
       steps: [
         { cap: 'Today a vote is recorded with a curve encryption.', at: 300, focus: ['today'] },
-        { cap: 'Sumi records lattice encryption, hash proofs and post-quantum signatures.', at: 300, focus: ['sumi'] },
-        { cap: 'A quantum computer reads every public record.', at: 300, focus: ['qc', 'today', 'sumi'] },
-        { cap: 'It opens the curve encryption. The Sumi records stay closed.', at: 300, focus: ['open', 'today', 'sumi', 'qc'] }
+        { cap: 'Sumi records a lattice encryption, hash-based proofs and post-quantum signatures.', at: 300, focus: ['sumi'] },
+        { cap: 'A quantum computer can read every public record.', at: 300, focus: ['qc', 'today', 'sumi'] },
+        { cap: 'It breaks the curve encryption, and the Sumi records stay secret.', at: 300, focus: ['open', 'today', 'sumi', 'qc'] }
       ]
     });
   };
@@ -564,10 +564,10 @@
       w: 600, h: 264, label: 'Each trustee works alone: it fetches the ballots from observers, accepts no connection, and publishes its total at its own domain.', scene: s,
       tokens: { k0: { k: 'key', x: 238, y: 47 }, k1: { k: 'key', x: 238, y: 135 }, k2: { k: 'key', x: 238, y: 223 } },
       steps: [
-        { cap: 'Each trustee makes its own key for the round, alone.', at: 284, focus: ['tr'], show: ['k0', 'k1', 'k2'] },
-        { cap: 'No ceremony, no trusted setup, no message between trustees.', at: 284, focus: ['tr', 'gap'] },
-        { cap: 'Each trustee fetches the ballots from observers. Nothing connects to it.', at: 300, focus: ['net', 'tr'] },
-        { cap: 'Each one publishes its total and a proof at its own web address.', at: 300, focus: ['tr', 'dom'] },
+        { cap: 'Each trustee makes its own key for the round, without the other trustees.', at: 284, focus: ['tr'], show: ['k0', 'k1', 'k2'] },
+        { cap: 'There is no ceremony and no trusted setup, and the trustees exchange no messages.', at: 284, focus: ['tr', 'gap'] },
+        { cap: 'Each trustee fetches the ballots from observers and accepts no incoming connection.', at: 300, focus: ['net', 'tr'] },
+        { cap: 'Each trustee publishes its total and a proof as a static file at its own web address.', at: 300, focus: ['tr', 'dom'] },
         { cap: 'Anyone fetches enough totals and computes the result.', at: 300, focus: ['dom', 'any'] }
       ]
     });
@@ -590,23 +590,23 @@
     s += K('vote', 6, box(470, 184, 118, 44, 'Vote proof', 'reads one value') + arrow(452, 206, 468, 206, 'soft') + seg(529, 228, 529, 238, 'rule ink'));
     s += K('ap', 7, box(342, 240, 112, 44, 'Authentication', 'proof') + seg(245, 220, 245, 262, 'rule ink') + arrow(245, 262, 340, 262, 'soft'));
     player(host, {
-      w: 600, h: 300, label: 'Today a voter registers, waits and votes in a second message. In Sumi one ballot carries the right to vote and the vote.', scene: s,
+      w: 600, h: 300, label: 'Today a voter registers, waits and votes in a second message. In Sumi one ballot holds the right to vote and the vote.', scene: s,
       tokens: {
         tg: { k: 'pill', x: 296, y: 170, txt: 'anonymous tag' }, hw: { k: 'pill', x: 296, y: 200, txt: 'hidden weight' },
         tg2: { k: 'pill', x: 296, y: 170, txt: 'anonymous tag' }, hw2: { k: 'pill', x: 296, y: 200, txt: 'hidden weight' },
         ev: { k: 'pill', x: 529, y: 230, txt: 'encrypted vote' }
       },
       steps: [
-        { cap: 'Today, step one: register on the vote chain.', at: 300, focus: ['t1'] },
-        { cap: 'Then a second message, linked in time, carries the choice in clear text.', at: 300, focus: ['t1', 't2'] },
+        { cap: 'Today the voter first registers on the vote chain.', at: 300, focus: ['t1'] },
+        { cap: 'Then a second message, linked in time, sends the choice in clear text.', at: 300, focus: ['t1', 't2'] },
         { cap: 'Sumi replaces both steps with one ballot, sent once.', at: 300, focus: ['rule'] },
-        { cap: 'The voter secret, for coins the key of the notes, enters one module.', at: 300, focus: ['coin'] },
+        { cap: 'The secret of the voter, for coins the nullifier key of the notes, goes into one module.', at: 300, focus: ['coin'] },
         { cap: 'Only two values leave the module: an anonymous tag and the hidden weight.', at: 300, focus: ['coin', 'rule'],
           moves: [{ t: 'tg', p: [[296, 170], [400, 166]] }, { t: 'hw', p: [[296, 200], [400, 206]], d: 80 }] },
         { cap: 'The vote proof reads only the hidden weight and checks the encrypted vote.', at: 300, focus: ['vote'],
           moves: [{ t: 'ev', p: [[529, 230], [529, 252]] }] },
-        { cap: 'The authentication proof joins them. One ballot carries everything.', at: 300, focus: ['ap', 'rule', 'vote', 'coin'] },
-        { cap: 'A module for persons takes its place. The vote proof does not change.', at: 300, focus: ['pers', 'vote', 'rule'], hide: ['tg', 'hw'],
+        { cap: 'One ballot holds the authentication proof, the vote proof and the encrypted vote.', at: 300, focus: ['ap', 'rule', 'vote', 'coin'] },
+        { cap: 'A module that proves an account of a person takes its place, and the vote proof does not change.', at: 300, focus: ['pers', 'vote', 'rule'], hide: ['tg', 'hw'],
           moves: [{ t: 'tg2', p: [[296, 170], [400, 166]] }, { t: 'hw2', p: [[296, 200], [400, 206]], d: 80 }] }
       ]
     });
@@ -666,11 +666,11 @@
       w: 600, h: 270, label: 'A wallet can send its ballot to a clerk, to an observer, or write its hash on Zcash.', scene: s,
       tokens: { b1: { k: 'ballot', x: 152, y: 118 }, b2: { k: 'ballot', x: 152, y: 140 }, h: { k: 'pill', x: 160, y: 176, txt: 'hash' } },
       steps: [
-        { cap: 'The voter has several ways in and needs only one:', at: 80, focus: ['w'] },
-        { cap: 'through a clerk,', at: 495, focus: ['w', 'c'], moves: [{ t: 'b1', p: [[152, 118], [394, 46]] }] },
-        { cap: 'through an observer,', at: 495, focus: ['w', 'o'], moves: [{ t: 'b2', p: [[152, 140], [394, 140]] }] },
-        { cap: 'or on Zcash itself: an open entry, public evidence of the ballot.', at: 400, focus: ['w', 'z'], moves: [{ t: 'h', p: [[160, 176], [376, 236]] }] },
-        { cap: 'No single party is the way in: this is decentralization.', at: 300 }
+        { cap: 'The voter has several ways to send a ballot and needs only one.', at: 80, focus: ['w'] },
+        { cap: 'The voter can send it through a clerk.', at: 495, focus: ['w', 'c'], moves: [{ t: 'b1', p: [[152, 118], [394, 46]] }] },
+        { cap: 'The voter can send it through an observer.', at: 495, focus: ['w', 'o'], moves: [{ t: 'b2', p: [[152, 140], [394, 140]] }] },
+        { cap: 'The voter can also write its hash on Zcash as an open entry, which is public evidence.', at: 400, focus: ['w', 'z'], moves: [{ t: 'h', p: [[160, 176], [376, 236]] }] },
+        { cap: 'No single party controls the way in.', at: 300 }
       ]
     });
   };
@@ -688,16 +688,16 @@
     player(host, {
       w: 560, h: 310, label: 'Clerk 1 drops a ballot. Observer A passes it on, and clerks 2 and 3 hold it.', scene: s, tokens: T,
       steps: [
-        { cap: 'Many independent nodes carry each ballot.', at: 280, focus: ['net'] },
-        { cap: 'The ballot enters at two nodes with different operators.', at: 200, focus: ['w', 'net'], moves: [{ t: 'b1', p: [[116, 150], [156, 49]] }, { t: 'b2', p: [[116, 180], [156, 279]], d: 75 }] },
-        { cap: 'A dishonest clerk drops it, without knowing which vote it drops.', at: 228, focus: ['drop', 'net'], hide: ['b1'] },
-        { cap: 'The other entry point passes it on.', at: 300, focus: ['net'], moves: [{ t: 'b3', p: [[156, 279], [156, 300], [420, 300], [420, 186]] }, { t: 'b4', p: [[156, 279], [156, 304], [398, 304], [398, 279]], d: 75 }] },
-        { cap: 'Clerks 2 and 3 hold it: this is censorship resistance.', at: 300, moves: [{ t: 'b5', p: [[420, 186], [420, 120], [470, 96]] }] }
+        { cap: 'Many independent nodes pass each ballot on.', at: 280, focus: ['net'] },
+        { cap: 'The ballot enters at a clerk and an observer, which have different operators.', at: 200, focus: ['w', 'net'], moves: [{ t: 'b1', p: [[116, 150], [156, 49]] }, { t: 'b2', p: [[116, 180], [156, 279]], d: 75 }] },
+        { cap: 'A dishonest clerk drops it, but it cannot know which vote it drops.', at: 228, focus: ['drop', 'net'], hide: ['b1'] },
+        { cap: 'The other node passes the ballot on.', at: 300, focus: ['net'], moves: [{ t: 'b3', p: [[156, 279], [156, 300], [420, 300], [420, 186]] }, { t: 'b4', p: [[156, 279], [156, 304], [398, 304], [398, 279]], d: 75 }] },
+        { cap: 'Clerks 2 and 3 hold the ballot, so the drop changes nothing.', at: 300, moves: [{ t: 'b5', p: [[420, 186], [420, 120], [470, 96]] }] }
       ]
     });
   };
 
-  /* ---------------------------------------------------------- the board: Zcash, the fingerprint and the clerks */
+  /* ---------------------------------------------------------- the board: Zcash, the hash and the clerks */
   D.boardChain = function (host) {
     // Ballots are too large for a Zcash record, so they are hashed into a small
     // tree and only its 32-byte root goes on Zcash; the ballots go to the clerks.
@@ -716,11 +716,11 @@
         c1: { k: 'ballot', x: 240, y: 150 }, c2: { k: 'ballot', x: 290, y: 150 }, c3: { k: 'ballot', x: 340, y: 150 }
       },
       steps: [
-        { cap: 'Zcash already orders transactions, so it serves as the board.', at: 390, focus: ['zc'] },
+        { cap: 'Zcash already puts transactions in one order, so it serves as the board.', at: 390, focus: ['zc'] },
         { cap: 'A ballot of about 214 kB does not fit in a Zcash record.', at: 200, focus: ['ballot', 'nofit', 'zc'], show: ['a1', 'a2', 'a3'], moves: [{ t: 'big', p: [[60, 92], [150, 160]] }] },
-        { cap: 'So the ballots are hashed into a small tree, up to one root.', at: 290, focus: ['ballot', 'tree'], hide: ['big'], moves: [{ t: 'a1', p: [[60, 52], [240, 150]] }, { t: 'a2', p: [[60, 92], [290, 150]] }, { t: 'a3', p: [[60, 132], [340, 150]] }] },
-        { cap: 'Only the 32-byte root goes on Zcash: one record for many ballots.', at: 380, focus: ['tree', 'zc'], moves: [{ t: 'fp', p: [[302, 88], [380, 88], [380, 194]] }] },
-        { cap: 'The ballots themselves go to the clerks, which keep them available.', at: 500, focus: ['tree', 'clerks'], moves: [{ t: 'c1', p: [[240, 150], [460, 116]] }, { t: 'c2', p: [[290, 150], [500, 116]] }, { t: 'c3', p: [[340, 150], [540, 116]] }] }
+        { cap: 'So the ballots are hashed into a Merkle tree with one root.', at: 290, focus: ['ballot', 'tree'], hide: ['big'], moves: [{ t: 'a1', p: [[60, 52], [240, 150]] }, { t: 'a2', p: [[60, 92], [290, 150]] }, { t: 'a3', p: [[60, 132], [340, 150]] }] },
+        { cap: 'Only the 32-byte root goes on Zcash, so one record covers many ballots.', at: 380, focus: ['tree', 'zc'], moves: [{ t: 'fp', p: [[302, 88], [380, 88], [380, 194]] }] },
+        { cap: 'The clerks keep the ballots themselves and serve them to anyone.', at: 500, focus: ['tree', 'clerks'], moves: [{ t: 'c1', p: [[240, 150], [460, 116]] }, { t: 'c2', p: [[290, 150], [500, 116]] }, { t: 'c3', p: [[340, 150], [540, 116]] }] }
       ]
     });
   };
@@ -739,11 +739,11 @@
     player(host, {
       w: 600, h: 270, label: 'A ballot reaches every clerk. Each clerk writes a receipt on Zcash. An observer can fetch the ballot from a clerk.', scene: s, tokens: T,
       steps: [
-        { cap: 'No single clerk holds the list: each clerk keeps its own log.', at: 75, focus: ['cl'] },
-        { cap: 'Your ballot reaches every clerk, so many copies exist.', at: 200, focus: ['cl'], moves: [{ t: 'b1', p: [[300, 10], [146, 42]] }, { t: 'b2', p: [[300, 10], [146, 102]], d: 60 }, { t: 'b3', p: [[300, 10], [146, 162]], d: 120 }] },
-        { cap: 'Each clerk writes a receipt on Zcash at once: a batch root.', at: 390, focus: ['cl', 'zc'], show: ['r1', 'r2', 'r3'],
+        { cap: 'No single clerk holds the only list, because each clerk keeps its own list of ballots.', at: 75, focus: ['cl'] },
+        { cap: 'The nodes pass your ballot to every clerk, so many copies exist.', at: 200, focus: ['cl'], moves: [{ t: 'b1', p: [[300, 10], [146, 42]] }, { t: 'b2', p: [[300, 10], [146, 102]], d: 60 }, { t: 'b3', p: [[300, 10], [146, 162]], d: 120 }] },
+        { cap: 'Each clerk writes a receipt on Zcash, in the form of a batch root.', at: 390, focus: ['cl', 'zc'], show: ['r1', 'r2', 'r3'],
           moves: [{ t: 'r1', p: [[160, 42], [250, 42], [250, 200]] }, { t: 'r2', p: [[160, 102], [310, 102], [310, 200]], d: 75 }, { t: 'r3', p: [[160, 162], [370, 162], [370, 200]], d: 150 }] },
-        { cap: 'Anyone can fetch the ballot from a clerk: the data stays available.', at: 400, focus: ['cl', 'obs'], moves: [{ t: 'f', p: [[146, 112], [190, 132], [440, 132], [446, 102]] }] }
+        { cap: 'Anyone can fetch the ballot from a clerk, so the data stays available.', at: 400, focus: ['cl', 'obs'], moves: [{ t: 'f', p: [[146, 112], [190, 132], [440, 132], [446, 102]] }] }
       ]
     });
   };
@@ -751,7 +751,7 @@
   /* ---------------------------------------------------------- agreement: certificates */
   D.closePlay = function (host) {
     var s = '', i, j;
-    for (j = 0; j < 5; j++) s += K('hd', 1, lab(220 + j * 56, 30, 'log ' + (j + 1), 'ink', 'middle'));
+    for (j = 0; j < 5; j++) s += K('hd', 1, lab(220 + j * 56, 30, 'list ' + (j + 1), 'ink', 'middle'));
     for (i = 0; i < 5; i++) {
       var y = 40 + i * 36, bad = i === 4;
       s += K(bad ? 'c5' : 'cl', 1, box(20, y, 110, 28, 'Clerk ' + (i + 1), '', bad ? 'seal dash' : '') + (bad ? lab(138, y + 18, 'hid X', 'seal') : ''));
@@ -772,12 +772,12 @@
       fm.push({ t: 'f' + j, p: [[220 + j * 56, 274], [494, 274], [494, 92 + j * 26]], d: j * 75 });
     }
     player(host, {
-      w: 600, h: 284, label: 'Five clerks write certificates of bits. Logs with a majority count. Everyone reads the same bits and gets the same final list.', scene: s, tokens: T,
+      w: 600, h: 284, label: 'Five clerks write certificates of bits. Lists with a majority count. Everyone reads the same bits and gets the same final list.', scene: s, tokens: T,
       steps: [
         { cap: 'A dishonest clerk, clerk 5, hid one ballot, X, behind its receipt.', at: 160, focus: ['cl', 'c5', 'hd'] },
-        { cap: 'Each of the five clerks states on Zcash which logs it holds.', at: 330, focus: ['bits', 'cl', 'c5', 'hd'] },
-        { cap: 'A hidden ballot costs the whole log: log 5 is dropped.', at: 330, focus: ['bits', 'cnt', 'hd'] },
-        { cap: 'Everyone reads the same bits, so everyone gets the same list.', at: 420, focus: ['fl', 'cnt'], show: ['f0', 'f1', 'f2', 'f3'], moves: fm }
+        { cap: 'Each of the five clerks states on Zcash which lists it holds in full.', at: 330, focus: ['bits', 'cl', 'c5', 'hd'] },
+        { cap: 'Clerk 5 loses its whole list. Its honest ballots stay in the other lists that hold them.', at: 330, focus: ['bits', 'cnt', 'hd'] },
+        { cap: 'Everyone reads the same statements on Zcash, so everyone counts the same ballots.', at: 420, focus: ['fl', 'cnt'], show: ['f0', 'f1', 'f2', 'f3'], moves: fm }
       ]
     });
   };
@@ -823,10 +823,10 @@
     player(host, {
       w: 600, h: 274, label: 'Three encrypted ballots. Anyone adds them column by column. Each trustee opens its own sum and publishes it with a proof.', scene: s, tokens: T,
       steps: [
-        { cap: 'Three encrypted ballots, each with a part for each trustee.', at: 160, focus: ['rows'] },
-        { cap: 'Anyone adds the parts, column by column. The sums stay encrypted.', at: 160, focus: ['sums', 'rows'] },
-        { cap: 'A trustee opens only its sum, never a single ballot.', at: 420, focus: ['tr', 'sums'], show: ['s0', 's1', 's2'], moves: mv },
-        { cap: 'Anyone can check each total: it comes with a proof.', at: 440, focus: ['tr', 'pub'] }
+        { cap: 'Here are three encrypted ballots, each with one part for each trustee.', at: 160, focus: ['rows'] },
+        { cap: 'Anyone adds the parts, column by column, and the sums stay encrypted.', at: 160, focus: ['sums', 'rows'] },
+        { cap: 'A trustee decrypts only its total, never a single ballot.', at: 420, focus: ['tr', 'sums'], show: ['s0', 's1', 's2'], moves: mv },
+        { cap: 'Anyone can check each total, because it comes with a proof.', at: 440, focus: ['tr', 'pub'] }
       ]
     });
   };
@@ -841,7 +841,7 @@
     player(host, {
       w: 600, h: 226, label: 'Each party computes the set of spent coins from its own Zcash node, and all get the same set.', scene: s,
       steps: [
-        { cap: 'The set of spent coins says who may vote. It is public on Zcash.', at: 300, focus: ['zc'] },
+        { cap: 'The set of spent notes says which notes may vote. It is public on Zcash.', at: 300, focus: ['zc'] },
         { cap: 'Each party computes it from its own Zcash node.', at: 300, focus: ['zc', 'p'] },
         { cap: 'All get the same set, so no party is trusted for it.', at: 300, focus: ['p', 'eq'] }
       ]
@@ -906,7 +906,7 @@
     });
   };
 
-  /* ---------------------------------------------------------- the log of a clerk */
+  /* ---------------------------------------------------------- the list of a clerk */
   D.clerkLogPlay = function (host) {
     var s = '';
     s += K('in', 1, lab(20, 60, 'ballots in', 'ink') + box(220, 90, 140, 50, 'Clerk', 'checks, stores'));
@@ -926,7 +926,7 @@
     });
   };
 
-  /* ---------------------------------------------------------- how anyone reads the logs */
+  /* ---------------------------------------------------------- how anyone reads the lists */
   D.readLogPlay = function (host) {
     var s = '';
     s += K('zc', 1, box(14, 10, 572, 44, 'Zcash', 'the records of each clerk address') + box(14, 90, 130, 50, 'Any party', 'reads the records') + arrow(79, 88, 79, 56, 'soft'));
@@ -947,15 +947,15 @@
   /* ---------------------------------------------------------- how anyone builds the final list */
   D.finalListBuildPlay = function (host) {
     var s = '', rows = [['Ballot A', 'clerk 1, first root'], ['Ballot B', 'clerk 2, next root'], ['Ballot C', 'clerk 1, later root'], ['Ballot D', 'clerk 2, later root'], ['Ballot E', 'same tag as A']];
-    s += K('logs', 1, [0, 1, 2].map(function (i) { return box(14, 30 + i * 70, 130, 44, 'Log of clerk ' + (i + 1), i === 2 ? 'not certified' : 'certified', i === 2 ? 'dash' : ''); }).join('') + check(160, 52, 1, false) + check(160, 122, 1, false) + check(160, 192, 1, true));
+    s += K('logs', 1, [0, 1, 2].map(function (i) { return box(14, 30 + i * 70, 130, 44, 'List of clerk ' + (i + 1), i === 2 ? 'not certified' : 'certified', i === 2 ? 'dash' : ''); }).join('') + check(160, 52, 1, false) + check(160, 122, 1, false) + check(160, 192, 1, true));
     s += K('ord', 2, arrow(176, 60, 270, 100, 'soft') + arrow(176, 130, 270, 130, 'soft') + '<rect class="zone" x="278" y="8" width="308" height="250" rx="6"/>' + lab(290, 26, 'the final list, in Zcash order', 'ink') +
       rows.map(function (r, i) { return box(290, 38 + i * 43, 170, 36, r[0], r[1]); }).join(''));
     s += K('inv', 3, check(478, 142, 3, true) + lab(494, 147, 'invalid', 'seal'));
     s += K('dup', 4, check(478, 228, 4, true) + lab(494, 233, 'tag seen', 'seal'));
     player(host, {
-      w: 600, h: 264, label: 'The final list takes the certified logs in Zcash order, drops invalid ballots and keeps one ballot for each tag.', scene: s,
+      w: 600, h: 264, label: 'The final list takes the certified lists in Zcash order, drops invalid ballots and keeps one ballot for each tag.', scene: s,
       steps: [
-        { cap: 'Take the batch roots of the certified logs, up to the close height.', at: 300, focus: ['logs'] },
+        { cap: 'Take the batch roots of the certified lists, up to the close height.', at: 300, focus: ['logs'] },
         { cap: 'Order the ballots by the position of their root on Zcash.', at: 300, focus: ['logs', 'ord'] },
         { cap: 'Leave out each invalid ballot.', at: 300, focus: ['ord', 'inv'] },
         { cap: 'For each tag, keep only the first valid ballot.', at: 300, focus: ['ord', 'inv', 'dup'] }
@@ -966,7 +966,7 @@
   /* ---------------------------------------------------------- a trustee after the close */
   D.trusteeStepsPlay = function (host) {
     var s = '';
-    s += K('zc', 1, box(14, 14, 160, 44, 'Zcash', 'the certified logs') + arrow(174, 36, 240, 98, 'soft') + box(220, 100, 150, 56, 'Trustee', 'its own program'));
+    s += K('zc', 1, box(14, 14, 160, 44, 'Zcash', 'the certified lists') + arrow(174, 36, 240, 98, 'soft') + box(220, 100, 150, 56, 'Trustee', 'its own program'));
     s += K('ob', 2, box(14, 110, 140, 36, 'Observer', '') + box(14, 164, 140, 36, 'Observer', '') + arrow(154, 128, 218, 120, 'soft') + arrow(154, 182, 218, 140, 'soft'));
     s += K('add', 3, arrow(295, 156, 295, 182, 'soft') + box(220, 184, 150, 48, 'Encrypted total', 'added by the trustee'));
     s += K('dec', 4, arrow(370, 208, 408, 208, 'soft') + box(410, 184, 176, 48, 'Its sum', 'decrypted, with a proof', 'good'));
@@ -974,7 +974,7 @@
     player(host, {
       w: 600, h: 242, label: 'After the close a trustee reads Zcash, fetches the ballots, adds them, decrypts only its sum and publishes it.', scene: s,
       steps: [
-        { cap: 'After the certificate window, the trustee reads the certified logs on Zcash.', at: 300, focus: ['zc'] },
+        { cap: 'After the certificate window, the trustee reads the certified lists on Zcash.', at: 300, focus: ['zc'] },
         { cap: 'It fetches each ballot from two or more observers, and checks it.', at: 300, focus: ['zc', 'ob'] },
         { cap: 'It adds the encrypted ballots itself.', at: 300, focus: ['add'] },
         { cap: 'It decrypts only that total and makes a decryption proof.', at: 300, focus: ['add', 'dec'] },
@@ -1016,7 +1016,7 @@
         { cap: 'One record on Zcash costs about 0.0005 ZEC.', at: 300, focus: ['rec'] },
         { cap: 'With a batch size of 1, each ballot gets its own record.', at: 300, focus: ['rec', 'all'] },
         { cap: 'For 400 voters, one clerk pays about 0.2 ZEC.', at: 300, focus: ['all', 'tot'] },
-        { cap: 'A larger round uses a longer posting window. The voter pays nothing.', at: 300, focus: ['tot', 'win'] }
+        { cap: 'In a larger round, a clerk waits longer before each record, so each record covers more ballots.', at: 300, focus: ['tot', 'win'] }
       ]
     });
   };
@@ -1026,15 +1026,15 @@
     var s = '';
     s += K('w', 1, box(14, 96, 110, 50, 'Wallet', 'one ballot') + arrow(124, 112, 278, 46, 'soft') + arrow(124, 118, 278, 96, 'soft') +
       box(280, 22, 150, 40, 'Clerk', 'the whole ballot') + box(280, 76, 150, 40, 'Observer', 'the whole ballot'));
-    s += K('fp', 2, arrow(124, 132, 278, 186, 'soft') + box(280, 166, 150, 44, 'Zcash', 'the fingerprint only'));
+    s += K('fp', 2, arrow(124, 132, 278, 186, 'soft') + box(280, 166, 150, 44, 'Zcash', 'the hash only'));
     s += K('cmp', 3, arrow(430, 42, 476, 92, 'soft') + arrow(430, 188, 476, 138, 'soft') + box(478, 86, 108, 58, 'Any party', ['compares', 'the two']));
-    s += K('ev', 4, check(470, 174, 4, true) + lab(486, 178, 'in no certified', 'seal') + lab(486, 194, 'log: public', 'seal') + lab(486, 210, 'evidence', 'seal'));
+    s += K('ev', 4, check(470, 174, 4, true) + lab(486, 178, 'in no certified', 'seal') + lab(486, 194, 'list: public', 'seal') + lab(486, 210, 'evidence', 'seal'));
     player(host, {
-      w: 600, h: 226, label: 'The wallet sends the whole ballot to clerks and observers, and writes its fingerprint on Zcash. A missing ballot leaves public evidence.', scene: s,
+      w: 600, h: 226, label: 'The wallet sends the whole ballot to clerks and observers, and writes its hash on Zcash. A missing ballot leaves public evidence.', scene: s,
       steps: [
         { cap: 'The wallet sends its whole ballot to clerks and observers, as always.', at: 300, focus: ['w'] },
-        { cap: 'It also writes the ballot fingerprint on Zcash, at the round address.', at: 300, focus: ['w', 'fp'] },
-        { cap: 'Any party compares the fingerprints on Zcash with the certified logs.', at: 300, focus: ['fp', 'cmp'] },
+        { cap: 'It also writes the ballot hash on Zcash, at the round address.', at: 300, focus: ['w', 'fp'] },
+        { cap: 'Any party compares the hashes on Zcash with the certified lists.', at: 300, focus: ['fp', 'cmp'] },
         { cap: 'A missing ballot leaves public evidence. The open entry does not make it count.', at: 300, focus: ['cmp', 'ev', 'fp'] }
       ]
     });
@@ -1070,8 +1070,8 @@
     player(host, {
       w: 600, h: 230, label: 'Three checked steps: each ballot, each trustee total, and the final result.', scene: s,
       steps: [
-        { cap: 'Each ballot carries a proof that its encryption is correct.', at: 85, focus: ['bal'] },
-        { cap: 'Each trustee total is an intermediate result with a decryption proof.', at: 285, focus: ['bal', 'tot'] },
+        { cap: 'Each ballot includes a proof that its encryption is correct.', at: 85, focus: ['bal'] },
+        { cap: 'Each trustee total comes with a decryption proof.', at: 285, focus: ['bal', 'tot'] },
         { cap: 'Anyone combines the checked totals into the final result.', at: 495, focus: ['tot', 'res'] }
       ]
     });
@@ -1096,10 +1096,10 @@
     player(host, {
       w: 600, h: 250, label: 'Four of five trustees publish a total. Any party checks the proofs, takes three totals and computes the result.', scene: s, tokens: T,
       steps: [
-        { cap: 'An absent trustee does not stop the result: trustee 4 is absent.', at: 85, focus: ['tr'], show: Object.keys(T) },
+        { cap: 'Trustee 4 is absent, and the result still comes.', at: 85, focus: ['tr'], show: Object.keys(T) },
         { cap: 'Anyone fetches the totals and checks each proof.', at: 315, focus: ['any'], moves: mv },
-        { cap: 'Only T of them are needed. Here T is 3.', at: 315, focus: ['any', 't3'] },
-        { cap: 'Any 3 valid totals give the same result for each option.', at: 420, focus: ['res'] }
+        { cap: 'Only T totals are needed. Here T is 3.', at: 315, focus: ['any', 't3'] },
+        { cap: 'Any 3 valid totals give the same result for each option of a question.', at: 420, focus: ['res'] }
       ]
     });
   };
@@ -1107,22 +1107,22 @@
   /* ---------------------------------------------------------- what we still trust */
   D.trustClerks = function (host) {
     // Today a carrier reads each choice and can drop one option. In Sumi a clerk
-    // sees only sealed ballots, so a drop cannot aim at a voter or an option.
+    // sees only encrypted ballots, so a drop cannot aim at a voter or an option.
     var s = '';
     s += K('t', 1, lab(10, 30, 'Today', 'ink') + box(70, 44, 120, 50, 'Server', 'reads each choice', 'r-old') +
       ['Option A', 'Option B', 'Option A'].map(function (o, i) { return box(230 + i * 120, 50, 104, 38, 'Vote', o, 'r-old'); }).join(''));
     s += K('tx', 2, check(402, 106, 2, true) + lab(420, 111, 'drops one option', 'seal'));
     s += K('rule', 3, seg(4, 132, 596, 132, 'rule seal', 'style="stroke:var(--shu);stroke-width:2"') + lab(10, 156, 'Sumi', 'seal') +
-      box(70, 168, 120, 50, 'Clerk', 'sees sealed ballots') +
+      box(70, 168, 120, 50, 'Clerk', 'sees encrypted ballots') +
       [0, 1, 2].map(function (i) { return box(230 + i * 120, 174, 104, 38, 'Ballot', 'encrypted', 'dash'); }).join(''));
-    s += K('sx', 4, lab(230, 236, 'no sender, no choice: a drop cannot aim', 'good'));
+    s += K('sx', 4, lab(230, 236, 'A drop cannot target a voter or an option.', 'good'));
     player(host, {
-      w: 600, h: 250, label: 'Today a server reads each choice and can drop one option. In Sumi a clerk sees only sealed ballots, so it cannot aim.', scene: s,
+      w: 600, h: 250, label: 'Today a server reads each choice and can drop one option. In Sumi a clerk sees only encrypted ballots, so it cannot aim.', scene: s,
       steps: [
         { cap: 'Today a server reads the choice of each vote.', at: 300, focus: ['t'] },
         { cap: 'So it can drop the votes for one option.', at: 300, focus: ['t', 'tx'] },
-        { cap: 'In Sumi a clerk sees only sealed ballots with anonymous tags.', at: 300, focus: ['rule'] },
-        { cap: 'A drop cannot aim at a voter or an option: censorship is blind.', at: 300, focus: ['rule', 'sx'] }
+        { cap: 'In Sumi a clerk sees only encrypted ballots with anonymous tags.', at: 300, focus: ['rule'] },
+        { cap: 'So a dropped ballot cannot target a voter or an option.', at: 300, focus: ['rule', 'sx'] }
       ]
     });
   };
@@ -1138,7 +1138,7 @@
       w: 600, h: 110, label: 'Fewer than T trustees may work together. No trustee can change the result.', scene: s,
       steps: [
         { cap: 'Fewer than T trustees together learn nothing. Here T is 3.', at: 180, focus: ['tr'] },
-        { cap: 'Three trustees together could read each ballot, but not change the result.', at: 240, focus: ['tr'] }
+        { cap: 'Three trustees together can read each ballot, but they cannot change the result.', at: 240, focus: ['tr'] }
       ]
     });
   };
@@ -1163,9 +1163,9 @@
         tx.classList.toggle('inbar', inbar);
       },
       steps: [
-        { cap: 'One coin note: about 3.8 seconds on a laptop.', at: 280 },
-        { cap: 'Three notes: about 8.2 seconds. The ballot stays about 214 kB.', at: 280 },
-        { cap: 'Eight notes: about 18.4 seconds. A check always takes about 0.42 s.', at: 280 }
+        { cap: 'With one coin note, a ballot takes about 3.8 seconds on a laptop.', at: 280 },
+        { cap: 'With three notes, it takes about 8.2 seconds, and the ballot stays about 214 kB.', at: 280 },
+        { cap: 'With eight notes, it takes about 18.4 seconds, and a check takes about 0.42 seconds.', at: 280 }
       ]
     });
   };
