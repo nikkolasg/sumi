@@ -405,6 +405,26 @@
       ]
     });
   };
+  D.roleBoard = function (host) {
+    // The board is Zcash: each record is a Zcash transaction, all parties read the
+    // same records in the same order, and nobody can change a past record.
+    var X = [70, 200, 330, 460], s = '';
+    s += K('zc', 1, lab(300, 28, 'Zcash, the board', 'ink', 'middle') +
+      X.map(function (x, i) { return box(x, 44, 100, 62, 'Block', '', 'ink') + (i < 3 ? arrow(x + 100, 75, x + 130, 75, 'soft') : ''); }).join(''));
+    s += K('rec', 2, lab(300, 132, 'one hash for each batch of ballots', '', 'middle'));
+    s += K('rd', 3, [['Wallet', 70], ['Observer', 240], ['Trustee', 410]].map(function (r) {
+      return box(r[1], 176, 120, 40, r[0]) + arrow(r[1] + 60, 176, r[1] + 60, 144, 'soft');
+    }).join(''));
+    player(host, {
+      w: 600, h: 232, label: 'Zcash is the board: each record is a Zcash transaction, and all parties read the same records in the same order.', scene: s,
+      tokens: { r1: { k: 'root', x: 120, y: 90 }, r2: { k: 'root', x: 250, y: 90 }, r3: { k: 'root', x: 380, y: 90 } },
+      steps: [
+        { cap: 'In Sumi, Zcash is the board.', at: 300, focus: ['zc'] },
+        { cap: 'Each record is a Zcash transaction that holds one hash for a batch of ballots.', at: 300, focus: ['zc', 'rec'], show: ['r1', 'r2', 'r3'] },
+        { cap: 'Every party reads the same records in the same order, and no party can change them.', at: 300, focus: ['zc', 'rd'] }
+      ]
+    });
+  };
   D.roleClerk = function (host) {
     // A clerk gathers several ballots, hashes them into a small tree and writes
     // only the root of the tree on Zcash: one record for many ballots.
