@@ -34,7 +34,7 @@
   function split(id) {
     var p = pages[id], out = [], cur = null, chunkTitle = viewTitle(id);
     var inChunk = 0;
-    function start(t) { cur = { t: t === chunkTitle && inChunk ? t + ', continued' : t, blocks: [], w: 0, fig: null, cap: '', table: false }; inChunk++; }
+    function start(t) { cur = { t: t, blocks: [], w: 0, fig: null, cap: '', table: false }; inChunk++; }
     function flush() { if (cur && (cur.blocks.length || cur.fig || cur.lead)) out.push(cur); cur = null; }
     start(viewTitle(id));
     cur.lead = p.gist; cur.w = words(p.gist);
@@ -46,20 +46,21 @@
       }
       if (!cur) start(chunkTitle);
       if (b.fig) {
-        if (cur.blocks.length || cur.fig || cur.lead) { flush(); start(chunkTitle); }
+        // A figure stays on the page of the text that it shows.
+        if (cur.fig || cur.table || cur.lead) { flush(); start(chunkTitle); }
         cur.fig = b.fig; cur.cap = b.cap || ''; flush(); return;
       }
       if (b.table) {
         var rows = b.table.rows, size = rows.length > 8 ? Math.ceil(rows.length / Math.ceil(rows.length / 7)) : rows.length;
         for (var r = 0; r < rows.length; r += size) {
-          if (!(r === 0 && cur.w <= 45 && !cur.fig && !cur.table)) { flush(); start(chunkTitle); }
+          if (!(r === 0 && cur.w <= 60 && !cur.fig && !cur.table)) { flush(); start(chunkTitle); }
           cur.blocks.push({ table: { head: b.table.head, rows: rows.slice(r, r + size) } });
           cur.table = true;
           flush();
         }
         return;
       }
-      var w = blockWords(b), limit = cur.fig ? 70 : 120;
+      var w = blockWords(b), limit = cur.fig ? 70 : 130;
       if ((b.ul || b.ol) && w > limit) {
         var items = b.ul || b.ol, part = [], pw = 0;
         items.forEach(function (it) {
@@ -74,6 +75,28 @@
       cur.blocks.push(b); cur.w += w;
     });
     flush();
+    return balance(out);
+  }
+
+  // A screen must never hold only a short remainder (one sentence, one short item).
+  // Keep such a remainder with a text screen next to it; under its own heading it keeps that heading as h2.
+  var SHORT = 40, ROOM = 135;
+  function base(t) { return String(t).replace(/, continued$/, ''); }
+  function rowsOf(sc) { return sc.blocks.reduce(function (n, b) { return n + (b.table ? b.table.rows.length : 0); }, 0); }
+  function textOnly(sc) { return sc && !sc.fig && !sc.table; }
+  function sw(sc) { return (sc.lead ? words(sc.lead) : 0) + sc.blocks.reduce(function (n, b) { return n + blockWords(b) + (b.h2 ? 6 : 0); }, 0); }
+  function balance(out) {
+    for (var i = out.length - 1; i >= 0; i--) {
+      var sc = out[i];
+      if (!textOnly(sc) || sc.lead || sw(sc) >= SHORT) continue;
+      var prev = out[i - 1], next = out[i + 1];
+      var head = function (into) { return base(into.t) === base(sc.t) ? [] : [{ h2: base(sc.t) }]; };
+      if (prev && !prev.fig && (textOnly(prev) ? sw(prev) + sw(sc) <= ROOM : rowsOf(prev) <= 6)) {
+        prev.blocks = prev.blocks.concat(head(prev), sc.blocks); out.splice(i, 1);
+      } else if (textOnly(next) && sw(next) + sw(sc) <= ROOM) {
+        next.blocks = sc.blocks.concat(base(next.t) === base(sc.t) ? [] : [{ h2: base(next.t) }], next.blocks); next.t = sc.t; out.splice(i, 1);
+      }
+    }
     return out;
   }
 
@@ -94,6 +117,9 @@
       var sc = { key: 'v:' + id + ':' + i, route: '#/' + m.concept + '/' + m.slug + '/' + (i + 1), kind: 'view', concept: m.concept, view: id, i: i, n: parts.length, s: s, chain: 'v:' + id };
       screens.push(sc); chains['v:' + id].push(sc); byRoute[sc.route] = sc;
     });
+  });
+  Object.keys(G.oldRoutes || {}).forEach(function (r) {
+    (chains['v:' + G.oldRoutes[r]] || []).forEach(function (sc, i) { if (!byRoute[r + '/' + (i + 1)]) byRoute[r + '/' + (i + 1)] = sc; });
   });
   function childViews(id) { return Object.keys(meta).filter(function (v) { return meta[v].parent === id && pages[v]; }); }
 

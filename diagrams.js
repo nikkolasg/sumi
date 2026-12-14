@@ -219,9 +219,9 @@
   };
   D.harvest = function (host) {
     var s = lab(10, 18, 'Today') + lab(10, 118, 'Sumi');
-    s += box(10, 30, 150, 50, 'Curve encryption', 'recorded for all time') + arrow(160, 55, 205, 55) + box(205, 30, 150, 50, 'Years later', 'a quantum computer') + arrow(355, 55, 400, 55, 'seal') + box(400, 30, 150, 50, 'Each vote opens', '', 'seal');
-    s += box(10, 130, 150, 50, 'Lattice encryption', 'in each ballot') + arrow(160, 155, 205, 155) + box(205, 130, 150, 50, 'Years later', 'a quantum computer') + arrow(355, 155, 400, 155, 'good') + box(400, 130, 150, 50, 'The vote stays closed', '', 'good');
-    host.innerHTML = svg(560, 196, 'A vote that is recorded today with curve encryption opens for a later quantum computer. A vote with lattice encryption stays closed.', s);
+    s += box(10, 30, 150, 50, 'Curve encryption', 'recorded for all time') + arrow(160, 55, 205, 55) + box(205, 30, 150, 50, 'Quantum computer', 'reads the record') + arrow(355, 55, 400, 55, 'seal') + box(400, 30, 150, 50, 'Each vote opens', '', 'seal');
+    s += box(10, 130, 150, 50, 'Lattice encryption', 'in each ballot') + arrow(160, 155, 205, 155) + box(205, 130, 150, 50, 'Quantum computer', 'reads the record') + arrow(355, 155, 400, 155, 'good') + box(400, 130, 150, 50, 'The vote stays closed', '', 'good');
+    host.innerHTML = svg(560, 196, 'A quantum computer opens a vote recorded with curve encryption. A vote with lattice encryption stays closed.', s);
   };
   D.spentSet = function (host) {
     var s = lab(10, 18, 'Today') + lab(300, 18, 'Sumi');
@@ -1065,16 +1065,16 @@
     xs.forEach(function (x, i) {
       s += seg(x, 40, x, 250, 'rule', 'stroke-dasharray="3 4"') + box(x - 46, 8, 92, 32, heads[i], '', i === 0 || i === 3 ? 'dash' : '');
     });
-    s += '<g data-step="1">' + arrow(60, 70, 220, 70) + lab(140, 62, 'item: the ballot', 'ink', 'middle') + '</g>';
+    s += '<g data-step="1">' + arrow(60, 70, 220, 70) + lab(140, 62, 'ballot', 'ink', 'middle') + '</g>';
     s += '<g data-step="2">' + rect(170, 84, 100, 24, 'fill-w1 st-ink') + lab(220, 100, 'check, store', 'ink', 'middle') + '</g>';
     s += '<g data-step="3">' + arrow(220, 132, 390, 132) + lab(305, 124, 'inv: the hash', 'ink', 'middle') + '</g>';
     s += '<g data-step="4">' + arrow(390, 162, 220, 162) + lab(305, 154, 'getdata', 'ink', 'middle') + '</g>';
-    s += '<g data-step="5">' + arrow(220, 192, 390, 192) + lab(305, 184, 'item: the ballot', 'ink', 'middle') + '</g>';
+    s += '<g data-step="5">' + arrow(220, 192, 390, 192) + lab(305, 184, 'ballot', 'ink', 'middle') + '</g>';
     s += '<g data-step="6">' + rect(340, 206, 100, 24, 'fill-w1 st-ink') + lab(390, 222, 'check, store', 'ink', 'middle') + arrow(440, 218, 520, 218) + lab(482, 210, 'inv', 'ink', 'middle') + '</g>';
     stepper(host, svg(580, 258, 'A wallet gives a ballot to node A. Node A announces its hash. Node B asks for the ballot, gets it and announces it to its own peers.', s), [
-      'The wallet sends its ballot to node A in an item message.',
-      'Node A checks both proofs and stores the ballot.',
-      'After a small random delay, node A announces the hash of the ballot to each peer.',
+      'The wallet sends its ballot to node A in a ballot message.',
+      'Node A checks both proofs, stores the ballot and answers stored.',
+      'After a short random delay, node A announces the hash to each peer.',
       'Node B does not hold that ballot. It asks for it.',
       'Node A gives the ballot.',
       'Node B checks the ballot, stores it and announces the hash to its own peers.'
