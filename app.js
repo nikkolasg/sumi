@@ -47,7 +47,7 @@
       if (!cur) start(chunkTitle);
       if (b.fig) {
         // A figure stays on the page of the text that it shows.
-        if (cur.fig || cur.table || cur.lead) { flush(); start(chunkTitle); }
+        if (cur.fig || cur.table || (cur.lead && cur.w > 100)) { flush(); start(chunkTitle); }
         cur.fig = b.fig; cur.cap = b.cap || ''; flush(); return;
       }
       if (b.table) {
