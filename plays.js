@@ -253,25 +253,27 @@
     var s = '';
     s += K('wallet', 1, box(16, 96, 100, 50, 'Wallet', 'one ballot'));
     s += K('net', 2, '<rect class="zone" x="140" y="8" width="210" height="196" rx="6"/>' +
-      [0, 1, 2].map(function (i) { return box(160, 18 + i * 42, 170, 32, 'Named clerk ' + (i + 1)); }).join('') +
+      [0, 1, 2].map(function (i) { return box(160, 18 + i * 42, 170, 32, 'Clerk ' + (i + 1)); }).join('') +
       box(160, 150, 170, 32, 'Observer', '', 'dash'));
     s += K('zc', 3, box(140, 232, 300, 40, 'Zcash', 'the board'));
-    s += K('tr', 4, '<rect class="zone" x="450" y="8" width="140" height="150" rx="6"/>' + ['1', '2', 'N'].map(function (k, i) { return box(462, 18 + i * 44, 116, 32, 'Trustee ' + k); }).join(''));
-    s += K('res', 5, box(470, 232, 110, 40, 'Result', '', 'ink'));
+    // Each trustee stands alone: no frame joins them.
+    s += K('tr', 4, ['1', '2', 'N'].map(function (k, i) { return box(462, 14 + i * 46, 116, 32, 'Trustee ' + k); }).join(''));
+    s += K('res', 5, box(465, 190, 110, 40, 'Result', '', 'ink'));
+    s += K('ver', 6, check(478, 254, 6, false) + lab(494, 259, 'anyone verifies it', 'good'));
     // The flow: the wallet to the nodes, between the nodes, the clerks to Zcash, the trustees fetch, the trustees to the result.
     s += K('net', 2, [34, 76, 118, 166].map(function (y) { return arrow(116, 121, 158, y, 'soft'); }).join('') + seg(245, 134, 245, 150, 'rule ink', 'stroke-dasharray="3 3"'));
     s += K('zc', 3, seg(330, 34, 372, 34, 'rule ink') + seg(330, 76, 372, 76, 'rule ink') + seg(330, 118, 372, 118, 'rule ink') + arrow(372, 34, 372, 230, 'soft'));
-    s += K('tr', 4, arrow(380, 145, 450, 145, 'soft') + lab(415, 163, 'after the round', '', 'middle'));
-    s += K('res', 5, arrow(525, 158, 525, 230, 'soft'));
+    s += K('tr', 4, [30, 76, 122].map(function (y) { return arrow(462, y, 386, y, 'soft'); }).join('') + lab(390, 150, 'fetch, after the round', '', 'start'));
+    s += K('res', 5, arrow(520, 140, 520, 188, 'soft'));
     var T = {
       b0: { k: 'ballot', x: 124, y: 108 },
       b1: { k: 'ballot', x: 124, y: 108 }, b2: { k: 'ballot', x: 124, y: 132 }, b3: { k: 'ballot', x: 150, y: 34 }, b4: { k: 'ballot', x: 150, y: 166 },
       r0: { k: 'root', x: 342, y: 34 }, r1: { k: 'root', x: 342, y: 76 }, r2: { k: 'root', x: 342, y: 118 },
-      s0: { k: 'sum', x: 430, y: 220 }, s1: { k: 'sum', x: 430, y: 220 }, s2: { k: 'sum', x: 430, y: 220 },
-      t0: { k: 'sum', x: 520, y: 166 }
+      s0: { k: 'sum', x: 392, y: 30 }, s1: { k: 'sum', x: 392, y: 76 }, s2: { k: 'sum', x: 392, y: 122 },
+      t0: { k: 'sum', x: 520, y: 148 }
     };
     player(host, {
-      w: 600, h: 280, label: 'The whole system: a wallet makes one encrypted ballot; many nodes take it; a 32-byte fingerprint goes on Zcash, the board; each trustee decrypts only a sum; anyone computes the result.',
+      w: 600, h: 280, label: 'The whole system: a wallet makes one encrypted ballot; many nodes take it; a 32-byte fingerprint goes on Zcash, the board; each trustee, alone, decrypts only a sum; anyone computes the result and verifies each step.',
       scene: s, tokens: T,
       steps: [
         { cap: 'A wallet makes one encrypted ballot. It needs no registration.', at: 120, focus: ['wallet'], show: ['b0'] },
@@ -280,8 +282,9 @@
         { cap: 'A 32-byte fingerprint goes on Zcash, the board.', at: 290, focus: ['net', 'zc'],
           moves: [{ t: 'r0', p: [[342, 34], [380, 34], [380, 220]] }, { t: 'r1', p: [[342, 76], [400, 76], [400, 220]], d: 60 }, { t: 'r2', p: [[342, 118], [420, 118], [420, 220]], d: 120 }] },
         { cap: 'Each trustee decrypts only a sum, never a single vote.', at: 470, focus: ['tr', 'zc'], hide: ['r0', 'r1', 'r2'],
-          moves: [{ t: 's0', p: [[430, 220], [440, 34], [450, 34]] }, { t: 's1', p: [[430, 220], [440, 78], [450, 78]], d: 60 }, { t: 's2', p: [[430, 220], [440, 122], [450, 122]], d: 120 }] },
-        { cap: 'Anyone computes the result from the published totals.', at: 470, focus: ['tr', 'res'], moves: [{ t: 't0', p: [[520, 166], [520, 220]] }] }
+          moves: [{ t: 's0', p: [[392, 30], [452, 30]] }, { t: 's1', p: [[392, 76], [452, 76]], d: 60 }, { t: 's2', p: [[392, 122], [452, 122]], d: 120 }] },
+        { cap: 'Anyone computes the result from the published totals.', at: 470, focus: ['tr', 'res'], moves: [{ t: 't0', p: [[520, 148], [520, 180]] }] },
+        { cap: 'Each step carries a proof, so anyone verifies the result.', at: 470, focus: ['res', 'ver'] }
       ]
     });
   };
@@ -443,7 +446,7 @@
     var s = '';
     s += K('wallet', 1, box(16, 120, 100, 50, 'Wallet'));
     s += K('net', 1, '<rect class="zone" x="140" y="10" width="240" height="252" rx="6"/>' +
-      [0, 1, 2].map(function (i) { return box(190, 24 + i * 50, 150, 38, 'Named clerk ' + (i + 1)); }).join('') +
+      [0, 1, 2].map(function (i) { return box(190, 24 + i * 50, 150, 38, 'Clerk ' + (i + 1)); }).join('') +
       box(190, 174, 150, 38, 'Observer A', '', 'dash') + box(190, 218, 150, 38, 'Observer B', '', 'dash'));
     s += K('zc', 1, box(430, 20, 150, 86, 'Zcash'));
     s += K('tr', 1, '<rect class="zone" x="430" y="128" width="150" height="134" rx="6"/>' + ['1', '2', 'N'].map(function (k, i) { return box(446, 140 + i * 40, 118, 30, 'Trustee ' + k); }).join(''));
@@ -704,7 +707,7 @@
     s += K('nofit', 2, check(170, 176, 2, true) + lab(190, 181, 'too large for a record', 'seal'));
     s += K('tree', 3, seg(240, 143, 265, 124, 'rule ink') + seg(290, 143, 265, 124, 'rule ink') + seg(265, 112, 299, 94, 'rule ink') + seg(340, 143, 305, 94, 'rule ink') +
       '<rect class="tree-n" x="259" y="112" width="12" height="12" rx="1.5"/><rect class="tree-n" x="296" y="82" width="12" height="12" rx="1.5"/>' + lab(314, 92, 'root', '', 'start'));
-    s += K('clerks', 5, box(420, 24, 160, 74, 'Named clerks', ['hold every ballot', 'and serve it']));
+    s += K('clerks', 5, box(420, 24, 160, 74, 'Clerks', ['hold every ballot', 'and serve it']));
     player(host, {
       w: 600, h: 268, label: 'Ballots do not fit on Zcash. They are hashed into a small tree, only its root goes on Zcash, and the ballots go to the clerks.', scene: s,
       tokens: {
@@ -772,7 +775,7 @@
       w: 600, h: 284, label: 'Five clerks write certificates of bits. Logs with a majority count. Everyone reads the same bits and gets the same final list.', scene: s, tokens: T,
       steps: [
         { cap: 'A dishonest clerk, clerk 5, hid one ballot, X, behind its receipt.', at: 160, focus: ['cl', 'c5', 'hd'] },
-        { cap: 'Each of the five named clerks states on Zcash which logs it holds.', at: 330, focus: ['bits', 'cl', 'c5', 'hd'] },
+        { cap: 'Each of the five clerks states on Zcash which logs it holds.', at: 330, focus: ['bits', 'cl', 'c5', 'hd'] },
         { cap: 'A hidden ballot costs the whole log: log 5 is dropped.', at: 330, focus: ['bits', 'cnt', 'hd'] },
         { cap: 'Everyone reads the same bits, so everyone gets the same list.', at: 420, focus: ['fl', 'cnt'], show: ['f0', 'f1', 'f2', 'f3'], moves: fm }
       ]
