@@ -894,17 +894,23 @@
 
   /* ---------------------------------------------------------- what we still trust */
   D.trustClerks = function (host) {
-    var s = '', i;
-    s += K('cl', 1, lab(20, 26, 'Clerks', 'ink') + [0, 1, 2, 3, 4].map(function (i) { return '<circle class="who r-clerk-c" cx="' + (60 + i * 60) + '" cy="70" r="18"/>'; }).join(''));
-    for (i = 0; i < 3; i++) {
-      s += '<circle class="hl ok" data-in="1" data-out="2" cx="' + (60 + i * 60) + '" cy="70" r="24"/>';
-      s += '<circle class="hl no" data-in="2" cx="' + (60 + i * 60) + '" cy="70" r="24"/>';
-    }
+    // Today a carrier reads each choice and can drop one option. In Sumi a clerk
+    // sees only sealed ballots, so a drop cannot aim at a voter or an option.
+    var s = '';
+    s += K('t', 1, lab(10, 30, 'Today', 'ink') + box(70, 44, 120, 50, 'Server', 'reads each choice', 'r-old') +
+      ['Option A', 'Option B', 'Option A'].map(function (o, i) { return box(230 + i * 120, 50, 104, 38, 'Vote', o, 'r-old'); }).join(''));
+    s += K('tx', 2, check(402, 106, 2, true) + lab(420, 111, 'drops one option', 'seal'));
+    s += K('rule', 3, seg(4, 132, 596, 132, 'rule seal', 'style="stroke:var(--shu);stroke-width:2"') + lab(10, 156, 'Sumi', 'seal') +
+      box(70, 168, 120, 50, 'Clerk', 'sees sealed ballots') +
+      [0, 1, 2].map(function (i) { return box(230 + i * 120, 174, 104, 38, 'Ballot', 'encrypted', 'dash'); }).join(''));
+    s += K('sx', 4, lab(230, 236, 'no sender, no choice: a drop cannot aim', 'good'));
     player(host, {
-      w: 600, h: 110, label: 'A majority of the clerks must be honest for inclusion and availability.', scene: s,
+      w: 600, h: 250, label: 'Today a server reads each choice and can drop one option. In Sumi a clerk sees only sealed ballots, so it cannot aim.', scene: s,
       steps: [
-        { cap: 'With an honest majority of clerks, every valid ballot counts.', at: 180, focus: ['cl'] },
-        { cap: 'A dishonest majority can leave a ballot out, but not read or change it.', at: 240, focus: ['cl'] }
+        { cap: 'Today a server reads the choice of each vote.', at: 300, focus: ['t'] },
+        { cap: 'So it can drop the votes for one option.', at: 300, focus: ['t', 'tx'] },
+        { cap: 'In Sumi a clerk sees only sealed ballots with anonymous tags.', at: 300, focus: ['rule'] },
+        { cap: 'A drop cannot aim at a voter or an option: censorship is blind.', at: 300, focus: ['rule', 'sx'] }
       ]
     });
   };

@@ -409,3 +409,7 @@ figcaption { font-size: .88rem; line-height: 1.5; color: var(--sumi-2); margin-t
 /* The clerk figure: the frame of the clerk and the nodes of its small tree. */
 .dg .clerk-frame { fill: none; stroke: var(--line); stroke-width: 1.2; }
 .dg .tree-n { fill: #fff; stroke: var(--clerk); stroke-width: 1.4; }
+
+/* A centred statement list takes no list indent, so it stays under its statement. */
+.scr-t ul.stmt-list, .sheet ul.stmt-list, ul.stmt-list { padding-left: 0; margin-left: auto; margin-right: auto; }
+.scr-t p.stmt, .scr-t .stmt { margin-left: auto; margin-right: auto; }
