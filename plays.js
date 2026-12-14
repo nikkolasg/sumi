@@ -848,6 +848,26 @@
     });
   };
 
+  /* ---------------------------------------------------------- the round file: who writes what */
+  D.roundFilePlay = function (host) {
+    var s = '';
+    s += K('adm', 1, box(16, 76, 130, 50, 'Administrators', 'sign and publish'));
+    s += K('st', 1, arrow(146, 101, 196, 101, 'soft') + box(198, 70, 180, 40, 'First part', 'questions, dates, names, rules'));
+    s += K('bl', 2, [0, 1, 2].map(function (i) { return box(198 + i * 62, 116, 56, 30, 'key ' + ['1', '2', 'N'][i], '', 'dash'); }).join(''));
+    s += K('tr', 2, [0, 1, 2].map(function (i) { return box(198 + i * 62, 196, 56, 34, 'Trustee', '') + arrow(226 + i * 62, 196, 226 + i * 62, 148, 'soft'); }).join(''));
+    s += K('rf', 3, '<rect class="zone" x="190" y="46" width="196" height="108" rx="6"/>' + lab(288, 62, 'the round file', 'ink', 'middle'));
+    s += K('cf', 4, arrow(386, 101, 436, 101, 'soft') + box(438, 70, 146, 62, 'Each trustee', ['confirms it at', 'its own address']) + check(470, 156, 4, false) + lab(486, 161, 'a wallet accepts', 'good'));
+    player(host, {
+      w: 600, h: 244, label: 'The administrators write the first part, each trustee adds its key, and each trustee confirms the round file.', scene: s,
+      steps: [
+        { cap: 'The administrators write and sign the first part.', at: 200, focus: ['adm', 'st'] },
+        { cap: 'Each trustee makes its own key and adds it.', at: 290, focus: ['st', 'bl', 'tr'] },
+        { cap: 'The first part and the keys together are the round file.', at: 290, focus: ['st', 'bl', 'rf'] },
+        { cap: 'Each trustee confirms it at its own address. Then a wallet accepts it.', at: 380, focus: ['rf', 'cf'] }
+      ]
+    });
+  };
+
   /* ---------------------------------------------------------- verifiable: the three checked steps */
   D.verifyPlay = function (host) {
     var s = '';
