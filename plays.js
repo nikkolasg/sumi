@@ -368,7 +368,7 @@
     var s = '';
     g.forEach(function (r, i) {
       var y = 16 + i * 66;
-      s += K('g' + i, i + 1, box(20, y, 190, 50, r[0], r[1] || '', 'goal') + lab(236, y + 21, r[2], 'ink') + lab(236, y + 39, r[3], 'ink'));
+      s += K('g' + i, i + 1, box(150, y, 300, 50, r[0], r[1] || '', 'goal'));
     });
     player(host, {
       w: 600, h: 342, band: 0, label: 'Five guarantees: censorship resistant, private, verifiable, post-quantum, modular.',
