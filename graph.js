@@ -58,7 +58,7 @@
       { h: 'What changes in Sumi' },
       { ul: [
         'The [[roles-1|roles are separate]]: the party that receives the ballot from the voter holds no decryption key.',
-        'Clerks write [[receipts-1|receipts on Zcash]], so a received ballot cannot quietly vanish.',
+        'Batch roots on the board give each ballot a [[receipts-1|public receipt]], so a received ballot cannot quietly vanish.',
         'A [[ballot-1|ballot]] is encrypted, so no server or node learns a choice.',
         'The [[encryption-1|encryption]] is post-quantum.',
         'Each party [[inputs|computes the inputs itself]].',
@@ -80,7 +80,7 @@
         'Agreement means that all parties agree on the [[close-1|final list]] of ballots and on its order.',
         'Availability means that the data of each ballot of the final list stays available.',
         'Censorship resistance means that no party can stop an honest voter or leave out its vote.',
-        'Conclusion means that a dishonest voter or a dishonest minority of the clerks cannot stop the vote.'
+        'Conclusion means that a dishonest voter, dishonest clerks, or fewer absent trustees than the round file allows cannot stop the vote.'
       ] },
       { h: 'What privacy requires' },
       { ul: [
@@ -111,7 +111,7 @@
         'It does not prevent vote buying, because a voter can show its secret values to a buyer.',
         'A voter cannot change a ballot, because only the first valid ballot with a tag counts.',
         'The authentication proof is not post-quantum, and each authentication module states which of its parts are post-quantum.',
-        'A ballot cannot enter the count when a majority of the clerks refuse it.',
+        'A ballot can be left out of the count when the threshold of trustees work together.',
         'The design does not hide the time at which a clerk received a ballot.'
       ] }
     ],
@@ -153,39 +153,38 @@
     needs: ['roles-1'],
     body: [
       { h: 'What it is' },
-      'Four roles run a round. The wallet makes and sends the ballot. Observers store, check and pass on ballots. Clerks are observers that also write records on Zcash. Trustees decrypt only sums, and meet no voter.',
+      'Three kinds of parties run a round. The wallet makes and sends the ballot. A clerk checks, stores, passes on and serves ballots, and a clerk with a Zcash key also posts batch roots on the board. A trustee holds a decryption key, states which batches it holds, and decrypts only sums.',
       { h: 'What the wallet does' },
       { ul: [
         'It accepts the [[setup-1|round file]] before it makes a [[ballot-1|ballot]].',
-        'It sends its ballot to at least one clerk and to at least one other observer, with different operators. It never sends a ballot to a trustee.',
-        'It shows "sent" when one node confirmed that it stored the ballot, and "confirmed" when it found a [[receipts-1|receipt]] on Zcash.',
-        'With no receipt in time, it sends the ballot again to other nodes. It can post an open entry, and it tells the voter.'
+        'It sends its ballot to two or more clerks with different operators, and at least one of them posts batch roots. It never sends a ballot to a trustee.',
+        'It shows "sent" when one clerk confirmed that it stored the ballot, and "confirmed" when it has a [[receipts-1|receipt]]: a Merkle path from its ballot to a batch root on the board.',
+        'With no receipt in time, it sends the ballot to other clerks, or it posts a batch root over its own ballot. In both cases the ballot itself goes to clerks, so that the trustees can fetch it.'
       ] },
       { fig: 'wallet', cap: 'The states that a wallet shows, and what it does when no receipt comes.' },
-      { h: 'What an observer does' },
-      'During the round an observer follows the records of the clerks and the open entries on Zcash. It fetches each ballot behind them, and checks it before it stores or passes it on.',
-      'After the close it computes the final list and the result, and publishes the result. It reports a missing ballot and a batch root whose data it cannot get.',
-      { fig: 'observer', cap: 'What an observer does with each ballot that it gets.' },
-      { h: 'What an observer serves' },
-      { table: { head: ['An observer serves', 'Answer'], rows: [
+      { h: 'What a clerk does' },
+      'A clerk is a program that anyone can run. During the round it checks each ballot that it receives, stores each valid one, passes it on to other clerks and serves it to anyone. It never passes on an invalid ballot.',
+      { fig: 'observer', cap: 'What a clerk does with each ballot that it receives.' },
+      { h: 'What a clerk with a Zcash key does' },
+      'A clerk that runs with a Zcash key also posts a batch root over its new ballots. It serves the leaf list of each root that it posted, and a receipt for each ballot under it.',
+      'The recommended setting is one root for each ballot, and never later than 24 blocks after a ballot arrives. These values are settings of the clerk, and the round file does not hold them.',
+      { fig: 'clerk', cap: 'A clerk with a Zcash key posts batch roots. Every clerk follows the same rules.' },
+      { h: 'What a clerk serves' },
+      { table: { head: ['A clerk serves', 'Answer'], rows: [
         ['Submit a ballot', 'Stored or refused, with the reason'],
         ['Get a ballot by its hash', 'The ballot'],
         ['Get the leaf list of a batch root', 'The list'],
+        ['Get a receipt for a ballot', 'A Merkle path to a batch root on the board'],
         ['The private query of the authentication module', 'For coin holders: one path, by [[plugin-3|PIR]]'],
         ['Get the key set of the round', 'The N round keys with their key signatures'],
         ['Get the result of a question', 'The sums, their proofs and the totals']
       ] } },
-      { h: 'Why an observer needs no trust' },
-      'Observers are an open set: anyone runs one at any time, with no permission and no listing. So observers have no vote on which ballots count.',
-      'An observer needs no trust. A party checks a ballot against its hash, and a result against its proofs. So one observer alone can only withhold data.',
-      { h: 'What a clerk does' },
-      'A clerk writes on Zcash a hash of the ballots that it holds, and it keeps those ballots available to anyone. It does all that an observer does. It also writes batch roots during the round and one certificate after the close, from its transparent Zcash address. It pays the fee of each record.',
-      'Clerks are a named, fixed set. The round file lists each clerk before the round opens.',
-      'The list does not change during the round. So everyone knows N, the number of clerks, and counts the same majority.',
-      { fig: 'clerk', cap: 'A clerk is an observer with one more ability: it writes records on Zcash.' },
+      { h: 'Why no clerk needs trust' },
+      'Anyone runs a clerk at any time, with no permission and no listing, and no clerk has a vote on which ballots count. A party checks a ballot against its hash, and a result against its proofs.',
+      'So one clerk alone can only drop or withhold data, and a wallet sends each ballot to more than one clerk.',
       { h: 'The duties of a trustee' },
-      'A trustee holds one decryption key for the round. After the round, it decrypts only its total and publishes it with a proof.',
-      'A trustee fetches the ballots as a client, from two or more observers. It accepts no connection, takes no ballot from a wallet and sends no message to another trustee. [[count-2|Trustee operation]] gives its steps and its rules.'
+      'A trustee holds one decryption key for the round. After the round, it fetches the ballots of each batch root from the clerks and posts its certificate on the board. Then it decrypts only its total and publishes it with a proof.',
+      'It fetches as a client: it accepts no connection, takes no ballot from a wallet and sends no message to another trustee. [[count-2|What a trustee does]] gives its steps and its rules.'
     ],
     src: 'Draft 3, sections 10 and 11, Conformance by role. Draft 4, section 3.'
   },
@@ -199,9 +198,9 @@
     wide: true,
     body: [
       { h: 'What it is' },
-      'The round file is one public file for one round. It says what the question is, when the round starts and ends, who the trustees and the clerks are, and which key each trustee uses.',
+      'The round file is one public file for one round. It says what the question is, when the round starts and ends, who the trustees are, and which key each trustee uses.',
       { h: 'What the round file is for' },
-      'A wallet encrypts its vote to the keys in this file. Each observer, clerk and trustee counts by the rules in this file. So all parties must hold the same file, and the keys in it must be the real keys of the trustees.',
+      'A wallet encrypts its vote to the keys in this file. Each clerk and each trustee counts by the rules in this file. So all parties must hold the same file, and the keys in it must be the real keys of the trustees.',
       { h: 'How it is made' },
       { ol: [
         'The administrators write the first part: the questions, the dates, the names and the rules. They sign it and publish it.',
@@ -216,27 +215,25 @@
         'It prevents two files for one round, because a trustee confirms one file only. So two groups of voters cannot get two different files.',
         'It prevents a copied key, because each trustee proves that it knows the secret key of its own public key.',
         'It prevents a wrong list of voters, because each trustee computes that list from its own Zcash node, and all blocks must agree.',
-        'It prevents a change of rules inside a round, because a wallet or an observer refuses a file with an unknown rule.'
+        'It prevents a change of rules inside a round, because a wallet or a clerk refuses a file with an unknown rule.'
       ] },
       { h: 'In detail: the names and the trustee block' },
       'The first part is the static file. Its hash is `config_id`, which names the configuration. The hash of the whole round file is `round_id`. Each ballot and each record of the round includes `round_id`.',
-      'A block holds `config_id`, the number of the trustee, its domain name, its public round key and a key signature. For coin holders it also holds the two snapshot roots that the trustee computed from its own Zcash node.',
+      'A block holds `config_id`, the number of the trustee, its domain name, its public round key, its board receiver and a key signature. The board receiver is a transparent Zcash receiver with its Bonsai key data, and each certificate part of the trustee spends from it. For coin holders it also holds the two snapshot roots that the trustee computed from its own Zcash node.',
       '[[setup-3|The key signature]] proves that the trustee knows the secret key.',
-      'A trustee confirms one `round_id` at most for one `config_id`. An observer also checks each key signature and computes the snapshot roots itself.',
+      'A trustee confirms one `round_id` at most for one `config_id`. A clerk also checks each key signature and computes the snapshot roots.',
       { h: 'In detail: the questions, the parties and the rules' },
       { table: { head: ['Field', 'Meaning', 'Value'], rows: [
         ['`proposals`', 'For each question: its identifier and its number of options', '2 to 8 options'],
-        ['`trustees`, `n`, `f`', 'For each trustee its number and domain name. N trustees, of which f can be absent. T = N − f.', 'N = 3f + 1 gives T = 2f + 1'],
+        ['`trustees`, `n`, `f`', 'For each trustee its number and domain name. N trustees, of which at most f can be absent or dishonest, with f less than N / 2. T = N − f.', 'N = 3f + 1 gives T = 2f + 1'],
         ['`auth_plugin`, `w_max`', 'The [[plugin-1|authentication module]] and its parameters, and the largest sum of all weights', '`coinholder-1`'],
         ['`vote_protocol`, `circuit_keys`', 'The suite (the hash, the encryption, the proof system, the record format), and the digest of each circuit key', ''],
-        ['`clerks`', 'For each clerk: a transparent Zcash address, a network address and its Bonsai key data', '5 clerks, from 3 to 64']
       ] } },
       { h: 'In detail: the heights and the timing' },
       'The block counts assume Zcash blocks of 25 seconds, so 24 blocks are about 10 minutes.',
       { table: { head: ['Field', 'Meaning', 'Value'], rows: [
         ['`open_height`, `close_height`', 'The Zcash heights of the start and the end of the round', ''],
-        ['`round_address`', 'The Zcash address for the [[receipts-1|open entries]]', ''],
-        ['`batch_size`, `posting_window`', 'A clerk writes a batch root after this number of new ballots, or after this time if it holds at least one new ballot', '1 ballot; 24 blocks'],
+        ['`round_address`, `record_amount`', 'The Zcash address of the round, and the amount that each [[receipts-1|record]] pays to it', '100 zatoshis'],
         ['`close_delay`, `cert_window`', 'Blocks after the close height, and blocks of the [[close-1|certificate]] window', '24 blocks; 48 blocks'],
         ['`confirmations`', 'Blocks above a record before it counts', '24 blocks'],
         ['`snapshot_height`, `snapshot_block_hash`', 'The snapshot of the coinholder module', '100 blocks below the tip']
@@ -259,7 +256,7 @@
       'One random value for all trustees keeps the ballot small. So the design needs a defence.',
       { h: 'How the key signature stops the attack' },
       'The key signature proves possession. Only a party that knows small s_i and e_i with t_i = A·s_i + e_i can make it. A combined key has no such secret that somebody knows.',
-      'The signature uses the construction of ML-DSA, Fiat-Shamir with aborts, on the ring and the modulus of Sumi. It does not use the proof system. Each observer checks it.',
+      'The signature uses the construction of ML-DSA, Fiat-Shamir with aborts, on the ring and the modulus of Sumi. It does not use the proof system. Each clerk checks it.',
       { h: 'What each check of the setup stops' },
       { table: { head: ['Check', 'It stops', 'Its assumption'], rows: [
         ['The signatures of the administrators', 'False trustee keys from a different party', 'A post-quantum signature, and honest administrators at their threshold'],
@@ -519,7 +516,7 @@
       { h: 'The wallet and the private query' },
       'For each note, the proof needs two paths. The wallet has the path in the tree of note commitments in its own wallet data. The path that shows the note is unspent is in the tree of spent nullifiers, which only a node holds.',
       'A nullifier shows which note it spends. So the wallet gets that path with a private query, PIR, private information retrieval: the server answers and does not learn the question.',
-      'A clerk serves these queries, and each other observer should. The wallet checks each path against `nf_root`, so the server needs no trust. The wallet sends its queries and its ballot to different observers.',
+      'Each clerk serves these queries. The wallet checks each path against `nf_root`, so the server needs no trust. The wallet sends its queries and its ballot to different clerks.',
       { fig: 'pirNeed', cap: 'The wallet fetches the unspent paths, and the server learns no note.' },
       { h: 'Padding the queries' },
       'The number of queries still shows the number of notes. So the wallet adds queries for random positions, up to 8, 16, 32, 64, and then each multiple of 64.',
@@ -539,29 +536,29 @@
     wide: true,
     body: [
       { h: 'What it is' },
-      'The network connects the observers and the clerks of a round. Each node holds the ballots, checks each one and passes it on. Wallets and trustees only connect to it: they accept no connection.',
+      'The network connects the clerks of a round. Each node holds the ballots, checks each one and passes it on. Wallets and trustees only connect to it: they accept no connection.',
       { h: 'How a ballot moves from node to node' },
       { ol: [
-        'The wallet sends its ballot to one clerk and to one other observer, in a `ballot` message.',
+        'The wallet sends its ballot to two or more clerks with different operators, in a `ballot` message.',
         'Each node checks both proofs, stores the ballot and answers `stored`.',
         'After a short random delay, the node announces the hash of the ballot to its peers with `inv`.',
         'A peer that lacks the ballot asks for it with `getdata`, and gets the `ballot`.',
-        'When a clerk writes a batch root on Zcash, the wallet asks for its `receipt`: the path from its ballot to that root.'
+        'When a clerk posts a batch root on the board, the wallet asks for its `receipt`: the path from its ballot to that root.'
       ] },
       { fig: 'gossip', cap: 'One ballot moves from a wallet to two nodes, message by message.' },
       { h: 'What the network prevents' },
       { ul: [
         'One node cannot block a ballot, because a wallet sends it to two nodes with different operators, and every node passes a valid ballot on.',
-        'A peer cannot flood a node with faults. The node gives the peer points for each fault, and at 100 points it bans that address for 24 hours. It never bans a clerk of the round file.'
+        'A peer cannot flood a node with faults. The node gives the peer points for each fault, and at 100 points it bans that address for 24 hours.'
       ] },
       { h: 'The rules of a node' },
       { ul: [
         'A node passes on only valid ballots. It announces a new ballot after a random delay of 0 to 2 seconds.',
-        'A node that sees a new [[receipts-1|batch root]] on Zcash asks its peers for the leaf list with `getleaves`. It checks the list against the root and fetches each ballot that it lacks. If no peer holds the list, it connects to that clerk.'
+        'A node that sees a new [[receipts-1|batch root]] on Zcash asks its peers for the leaf list with `getleaves`. It checks the list against the root and fetches each ballot that it lacks.'
       ] },
       { h: 'In detail: the connections' },
       'Each connection uses TLS 1.3 with the hybrid key exchange `X25519MLKEM768`. It joins X25519 with ML-KEM-768, so the traffic stays secret as long as one of the two holds. A recording of the traffic does not link an address to a ballot later, and it never shows a vote.',
-      'Each side sends `hello` first and answers with `helloack`. A node closes a connection with a different round or an unknown version. A node keeps 8 outgoing connections and accepts up to 125. A new node starts from the addresses of the clerks in the round file.',
+      'Each side sends `hello` first and answers with `helloack`. A node closes a connection with a different round or an unknown version. A node keeps 8 outgoing connections and accepts up to 125.',
       { h: 'In detail: the messages of a ballot' },
       'Each message has one byte encoding and a size limit: at most 2,000,000 bytes.',
       { table: { head: ['Message', 'Content', 'Use'], rows: [
@@ -612,58 +609,57 @@
   {
     id: 'receipts-2', subject: 'receipts', level: 2, short: 'records',
     title: 'The records of the clerks on the board',
-    gist: 'A ballot does not fit on Zcash, and a list that one party keeps can change in secret. So each clerk writes 32-byte records on Zcash, where nobody can rewrite them.',
+    gist: 'A ballot does not fit on Zcash, and a list that one party keeps can change in secret. So any party, usually a clerk, posts 32-byte batch roots on Zcash, where nobody can rewrite them.',
     needs: ['receipts-1'],
     body: [
-      { h: 'What a record of a clerk is' },
-      'Each clerk writes records on the board. A record holds a batch root, which is one 32-byte hash that covers a batch of ballots. The ballots stay off Zcash, in the network.',
-      { fig: 'leafList', cap: 'The root is on Zcash. The leaf list and the ballots are in the network.' },
+      { h: 'What a record is' },
+      'A record is a Zcash transaction that pays `record_amount`, 100 zatoshis, to the address of the round, and that holds one data output. A batch root is one kind of record: one 32-byte hash that covers a batch of ballots. Any party can post one, and the ballots stay off Zcash, with the clerks.',
+      { fig: 'leafList', cap: 'The root is on Zcash. The leaf list and the ballots are with the clerks.' },
       { h: 'What the records are for' },
-      'Zcash fixes the order and the time of each record, and nobody can rewrite it. So a ballot behind a batch root has a public receipt. Zcash has one chain, so a clerk cannot show two different lists to two readers.',
-      { h: 'How a clerk writes its records' },
+      'Zcash fixes the order and the time of each record, and nobody can rewrite it. So a ballot under a batch root has a public receipt. A reader finds all records of a round with one query for the address of the round.',
+      { h: 'How a clerk posts batch roots' },
       { ol: [
-        'It checks each ballot that it gets and stores each valid one.',
-        'When it holds `batch_size` new ballots, or when the `posting_window` ends with at least one new ballot, it builds a batch root.',
-        'It writes the root on Zcash in one record, signed with its post-quantum key.',
-        'It publishes the leaf list of the root in the network, and it serves each ballot of its list.'
+        'It checks each ballot that it receives and stores each valid one.',
+        'After a new ballot, or at most 24 blocks after a ballot arrives, it builds a batch root over its new ballots.',
+        'It posts the root on the board.',
+        'It serves the leaf list of the root, and a receipt for each ballot under it.'
       ] },
-      { fig: 'clerkLogPlay', cap: 'Ballots in, a batch root on Zcash, the leaf list in the network.' },
+      { fig: 'clerkLogPlay', cap: 'Ballots in, a batch root on Zcash, the leaf list with the clerks.' },
       { h: 'Batching many ballots' },
-      'The round file sets `batch_size` to 1 for a first round, so each ballot gets its root, and its receipt, at once. The `posting_window` is 24 blocks, about 10 minutes.',
-      'A larger batch size puts many ballots under one root, so a clerk pays for fewer records. For a small batch, a clerk can write a list of hashes in place of a root. [[receipts-3|The cost]] gives the numbers.',
+      'The recommended setting of a clerk is one root for each ballot, so each ballot gets its receipt at once. A clerk never waits more than 24 blocks after a ballot arrives. These are settings of the clerk, and the round file does not hold them.',
+      'A clerk that puts many ballots under one root pays for fewer records. [[receipts-3|The cost]] gives the numbers.',
       { h: 'Why a root and not a list of hashes' },
-      'With a list of hashes, each reader sees on Zcash which clerk wrote which hash. With a root, the leaf list is off chain, so a clerk can show it to some parties only.',
-      'So no decision of Sumi reads the content of a root directly. The [[close-1|certificates]] decide, and they are on Zcash.',
+      'With a list of hashes, each reader sees on Zcash every hash. With a root, the leaf list stays with the clerks, so a party can show it to some readers only.',
+      'So no decision of Sumi reads the content of a root directly. The [[close-1|certificates]] of the trustees decide which batches count, and they are on Zcash.',
       { fig: 'size', cap: 'To scale: a hash, a memo field and one ballot. Each small square is 512 bytes.' },
+      { h: 'A batch root of a wallet' },
+      'A wallet that gets no receipt in time can post a batch root over its own ballot. It pays the fee from the shielded pool, so no address of the voter appears.',
+      'That batch root counts like any other. The wallet still sends the ballot itself to clerks, so that the trustees can fetch it.',
+      { fig: 'openEntry', cap: 'The wallet posts a batch root over its own ballot and sends the ballot to clerks.' },
       { h: 'The rules of a clerk' },
       { ul: [
-        'It includes each valid ballot that it holds, also when other clerks did.',
-        'It never includes a ballot that it does not hold or that is not valid.',
-        'It includes a valid ballot that has an open entry, when it holds that ballot.'
+        'It includes each valid ballot that it receives, also when other clerks did.',
+        'It never puts a ballot that it does not hold, or that is not valid, under its root.',
+        'It keeps the ballots and the leaf lists for the retention time of the round.'
       ] },
-      { h: 'The open entry' },
-      'A wallet can write the hash of its own ballot on Zcash: an open entry. It pays 100 zatoshis to `round_address` from the shielded pool, so no address of the voter appears.',
-      'An open entry is evidence. It makes an omission visible, and it does not force the count.',
-      { fig: 'openEntry', cap: 'An open entry makes an omission visible. It does not force the count.' },
       { h: 'How anyone reads the records' },
       { ol: [
-        'List the transactions of each clerk address and of the round address.',
-        'Keep the records and open entries with the right identifier and `confirmations` blocks above them.',
-        'Get the leaf list of each batch root from the network, and check it against the root.',
-        'Order everything by position: block height, then place in the block, then place in the list.',
+        'List the transactions to the address of the round.',
+        'Keep the records with the right identifier and `confirmations` blocks above them, and keep the batch roots from the open height to the close height.',
+        'Get the leaf list of each batch root from the clerks, and check it against the root.',
+        'Order everything by position: block height, then place in the block, then place in the leaf list.',
         'A light client reads through two or more lightwalletd servers, because one server can hide a transaction.'
       ] },
-      { fig: 'readLogPlay', cap: 'A reader lists the records, checks each leaf list and orders the ballots.' },
+      { fig: 'readLogPlay', cap: 'A reader lists the records of the round, checks each leaf list and orders the ballots.' },
       { h: 'In detail: a record' },
-      'A record spends from the transparent address of its clerk and has exactly one `OP_RETURN` output, of about 80 bytes. The Bonsai signature of that input authorizes it. Bonsai is a post-quantum signature built from hashes.',
+      'A record pays `record_amount` to `round_address` and has exactly one `OP_RETURN` output, of about 80 bytes. A certificate part must spend from the board receiver of its trustee, which a Bonsai signature authorizes. Bonsai is a post-quantum signature built from hashes.',
       { table: { head: ['Field of the data', 'Content'], rows: [
         ['Magic value', 'Marks the data of a Sumi record'],
         ['Version', 'The version of the record format'],
-        ['Kind', 'Batch root, list of hashes, certificate or open entry'],
-        ['Application identifier', 'The full 32 bytes in the first record of a list; a short form later'],
-        ['Payload', 'A root, one or more hashes, or a certificate']
-      ] } },
-
+        ['Kind', 'Batch root, 0x01, or certificate part, 0x02'],
+        ['Application identifier', 'The round of the record'],
+        ['Payload', 'One root of 32 bytes, or a part index, a part count and 1 to 38 bytes of a bitmap']
+      ] } }
     ],
     fig: 'log', cap: 'One record. Zcash holds 32 bytes for any number of ballots.',
     src: 'Draft 2, sections 1 to 6, Rationale. Draft 3, sections 4 to 6.'
@@ -671,15 +667,15 @@
   {
     id: 'receipts-3', subject: 'receipts', level: 2, short: 'costs',
     title: 'What the records of the clerks cost',
-    gist: 'A record costs about 0.0005 ZEC, nearly all for its post-quantum signature. With a batch size of 1, a clerk pays one record for each ballot. A longer posting window groups ballots and lowers the cost.',
+    gist: 'A record costs about 0.0005 ZEC, and the party that posts it pays. A clerk that posts one root for each ballot pays one record for each ballot, and a longer wait between roots lowers the cost.',
     needs: ['receipts-2'],
     body: [
       { h: 'The fee of a record' },
       'The fee rule of ZIP 317 counts logical actions, at 5,000 zatoshis each. ZIP 273 counts a post-quantum input by its size: one logical action for each 800 bytes. A Bonsai input of 7,903 bytes counts as 10, and the record as a whole counts as 10.',
-      'So a record costs about 0.0005 ZEC. With the lower fee of 1,000 zatoshis for each action that ZIP 317 also describes, it costs 0.0001 ZEC.',
+      'So a record costs about 0.0005 ZEC, and each trustee pays this for each part of its certificate, which covers 304 batch roots. With the lower fee of 1,000 zatoshis for each action that ZIP 317 also describes, it costs 0.0001 ZEC.',
       { h: 'The cost of a round' },
-      'With a `batch_size` of 1, a clerk writes one record for each ballot: about 0.2 ZEC for 400 voters. For a larger round, the `posting_window` caps the number of records. A clerk writes no root when it holds no new ballot, so the real cost is often lower.',
-      { table: { head: ['Posting window', 'Batch roots at most in three weeks', 'Largest cost of a clerk'], rows: [
+      'A clerk that posts one root for each ballot pays one record for each ballot: about 0.2 ZEC for 400 voters. For a larger round, a clerk waits longer between roots, and that caps the number of records. A clerk posts no root when it holds no new ballot, so the real cost is often lower.',
+      { table: { head: ['Longest wait between roots', 'Batch roots at most in three weeks', 'Largest cost of a clerk'], rows: [
         ['10 minutes', '3,024', 'about 1.5 ZEC'],
         ['1 hour', '504', 'about 0.25 ZEC'],
         ['6 hours', '84', 'about 0.04 ZEC']
@@ -693,68 +689,71 @@
   {
     id: 'close-2', subject: 'close', level: 2, short: 'rules',
     title: 'Certificates and the final list: the rules',
-    gist: 'After the round, each clerk states on Zcash which lists it holds in full, so that everyone counts the same ballots.',
+    gist: 'After the round, each trustee states on the board which batches it holds in full, so that everyone counts the same ballots.',
     needs: ['close-1'],
     body: [
-      { h: 'What it is' },
-      'A certificate is one record that a clerk posts on Zcash after the close. It holds a bitmap: one bit for each clerk of the round file.',
-      'A set bit means: I hold every ballot of that clerk\'s list, and each one is valid. Everyone reads the same certificates, so everyone counts the same ballots.',
-      { h: 'How a list becomes certified' },
-      'A list counts when more than half of the clerks set its bit. The counted list joins every list that counts. The lists need not be equal: only the first valid ballot for each tag counts.',
-      { fig: 'certificate', cap: 'Five clerks and their bitmaps. Select a clerk to change its behaviour.' },
-      { h: 'When the clerks post them' },
+      { h: 'What a certificate is' },
+      'A certificate is the statement of one trustee after the round. It is a bitmap with one bit for each batch root of the round, in the order of the board.',
+      'A set bit means that the trustee holds the leaf list of that root and every ballot of it. Everyone reads the same certificates on the board, so everyone counts the same ballots.',
+      { h: 'How a batch comes to count' },
+      'A batch root counts when at least f + 1 trustees set its bit. The number f is the largest number of trustees that can be dishonest or absent. The round file sets f below half of the trustees. So at least one honest trustee holds each batch that counts.',
+      { fig: 'certificate', cap: 'Five trustees, so f is 2 and a batch needs 3 bits. Select a trustee to change it.' },
+      { h: 'When the trustees post them' },
       { ol: [
-        'The round ends at the close height. No batch root above it counts.',
-        'During the close delay, 24 blocks, the network brings every ballot to every honest clerk.',
-        'In the certificate window, each clerk checks each list and posts its bitmap.',
-        'Each party builds the final list from the lists that count.'
+        'The round ends at the close height, and only batch roots at or below it are in the round.',
+        'During the close delay of 24 blocks, each trustee reads the batch roots and fetches their leaf lists and ballots from the clerks.',
+        'Each trustee sends each batch that it holds in full to two or more clerks, so that the other trustees can fetch it too.',
+        'In the certificate window of 48 blocks, each trustee posts its certificate.',
+        'Each party then builds the final list from the batch roots that count.'
       ] },
-      { fig: 'closePlay', cap: 'Each clerk posts its bitmap. A list with a majority counts.' },
+      { fig: 'closePlay', cap: 'Each trustee posts its bitmap. A batch that enough trustees hold counts.' },
       { h: 'How anyone builds the final list' },
       { ol: [
-        'Take each batch root of each certified list at or below the close height.',
-        'Order the ballots by the position of the root on Zcash, then by their place in the batch. A ballot in two roots takes its earliest position.',
+        'Take each batch root that counts.',
+        'Order the ballots by the position of their batch root on the board, then by their index in the leaf list. A ballot under two roots takes its earliest position.',
         'Leave out each invalid ballot.',
-        'For each tag, keep only the first valid ballot.'
+        'For each anonymous tag, keep only the first valid ballot.'
       ] },
-      { fig: 'finalListBuildPlay', cap: 'Certified lists in order, invalid ballots out, one ballot for each tag.' },
-      { h: 'A list with a hidden ballot' },
-      'A clerk can write a batch root and hide a ballot behind it. No honest clerk then sets its bit, and the whole list is dropped. The honest ballots of that list still count, because the network brought them to the honest clerks too.',
-      { fig: 'finalList', cap: 'Clerk 5 holds the ballots A, B and X. Switch the hiding of X on and off.' },
-      { h: 'In detail: the certificate' },
+      'If no batch root counts, the final list is empty and the round has no result.',
+      { fig: 'finalListBuildPlay', cap: 'Batch roots that count, in board order. Invalid ballots go out, and one ballot stays for each tag.' },
+      { h: 'A batch with hidden ballots' },
+      'A party can post a batch root and hide the ballots under it. No honest trustee can fetch that batch, so too few trustees set its bit, and the batch does not count. The same ballots still count under other roots, when clerks received them.',
+      { fig: 'finalList', cap: 'The party that posted root 5 holds A, B and X. Switch the hiding of X on and off.' },
+      { h: 'In detail: the certificate window and the bitmap' },
       { ul: [
-        'The certificate window is the 48 blocks of `cert_window` after the close height plus the close delay.',
-        'Each clerk posts one certificate in that window. A certificate outside it does not count. If a clerk posts two, the first counts.',
-        'The bitmap has one bit for each clerk of the round file, in its order. A reader ignores a bitmap of the wrong length.',
-        'A clerk sets its own bit. A clerk that posts no certificate sets no bit.',
-        'A clerk serves each ballot and each leaf list of each list whose bit it set.',
-        'The final list is fixed when the window has `confirmations` blocks above it.'
+        'The certificate window holds the 48 blocks of `cert_window` above the close height plus the close delay. Its last block is the final height.',
+        'The bitmap has one bit for each batch root of the round, so R roots need R / 8 bytes, rounded up.',
+        'A trustee posts its bitmap in certificate parts. One part holds at most 38 bytes of the bitmap, which covers 304 batch roots.'
+      ] },
+      { h: 'In detail: which certificate parts count' },
+      { ul: [
+        'A part counts only if its transaction spends an output of the board receiver of its trustee. For one trustee and one part index, only the first part on the board counts.',
+        'A certificate counts only if all of its parts are on the board at the final height. A trustee with a missing part sets no bit.',
+        'The final list is fixed when the final height has `confirmations` blocks above it.'
       ] }
     ],
     src: 'Draft 3, sections 8 and 9, Security and privacy considerations. Talk slides "A certificate: one bit for each clerk" and "A list with a hidden ballot does not count".'
   },
   {
     id: 'close-3', subject: 'close', level: 3, short: 'why bits',
-    title: 'Why the clerks write certificates',
-    gist: 'An earlier design let each clerk post the root of its full list at the close. One late ballot could split the honest clerks. Bits on fixed lists avoid this.',
+    title: 'Why the trustees state what they hold',
+    gist: 'If each party posted the root of its full list at the close, one late ballot could split the honest parties. One bit for each fixed batch root avoids this, and the trustees set the bits.',
     needs: ['close-2'],
     body: [
       { h: 'The attack on a closing root' },
-      'In that design, the root that a majority of the clerks wrote gave the final list. A dishonest party releases one ballot late, to some honest clerks only.',
-      'Then the full lists of the honest clerks differ, and no root gets a majority. A second round of roots can be split in the same way.',
-      'With certificates, a clerk never states a full list. Each list is already fixed on Zcash. A clerk only says that it holds all of list j, or nothing.',
-      'The count of bits is on Zcash, so a list counts for every party or for no party.',
+      'Suppose that each trustee posted the root of its full list at the close, and the root that most trustees posted gave the final list. A dishonest party then releases one ballot late, to some honest trustees only.',
+      'The full lists of the honest trustees differ, and no root gets enough votes. A second round of roots can be split in the same way.',
+      'With certificates, a trustee never states a full list. Each batch root is already fixed on the board, and a trustee only says that it holds all of batch r, or nothing. The bits are on the board, so a batch counts for every party or for no party.',
       { h: 'The network assumption' },
-      'Two goals, no censorship and conclusion, need one assumption. The network brings each ballot of an honest list to each honest clerk within the close delay.',
-      'If the delay is too short, an honest clerk does not set the bit of an honest list. A full Zcash block space can also delay a certificate. So the round file gives a close delay of 24 blocks and a certificate window of 48 blocks.',
+      'One assumption about the network is necessary: each ballot that clerks hold reaches the honest trustees within the close delay.',
+      'If the delay is too short, an honest trustee does not set the bit of a batch. A full Zcash block space can also delay a certificate. So the round file gives a close delay of 24 blocks and a certificate window of 48 blocks.',
       { h: 'Other designs, and why they lose' },
       { ul: [
-        'One record for each ballot and clerk, so that each party counts from Zcash alone: it does not scale to a large round.',
-        'Data availability sampling: two parties can get different answers. A poll is small, about 43 MB for 400 ballots, so each observer downloads all.',
-        'A challenge game on Zcash: it needs a period for answers after each dispute.',
-        'A list from the trustees: it gives the key holders a second power.',
-        'A separate chain: it needs operators for each poll. It stays the fallback.',
-        'One aggregate proof of all ballots, a later option: the ballots need not be public, and no party can count them again.'
+        'One record for each ballot, so that each party counts from Zcash alone, does not scale to a large round.',
+        'Data availability sampling lets two parties get different answers. A poll is small, about 43 MB for 400 ballots, so each trustee downloads all of it.',
+        'A challenge game on Zcash needs a period for answers after each dispute.',
+        'A separate chain needs operators for each poll.',
+        'One aggregate proof of all ballots is a later option. Then the ballots need not be public, and no party can count them again.'
       ] }
     ],
     fig: 'closingRoot', live: true, cap: 'Clerk 5 holds ballot X and shows it late. Select how many of the four honest clerks get X in time.',
@@ -765,21 +764,21 @@
   {
     id: 'count-2', subject: 'count', level: 2, short: 'trustee steps',
     title: 'What a trustee does',
-    gist: 'A trustee does three things in a round. It makes its own key, it publishes one total with a proof, and it deletes the key.',
+    gist: 'A trustee does four things in a round. It makes its own key and posts a certificate of the batches that it holds. Then it publishes one total with a proof, and it deletes the key.',
     needs: ['count-1'],
     body: [
-      'Before the round, a trustee makes its own key for the round. After the end of the round, it computes its total from public data, decrypts only that total and publishes it with a proof. When the result is public, it deletes the key.',
-      { fig: 'trustee', cap: 'A trustee makes a key, publishes one total with a proof, and then deletes the key.' },
+      'Before the round, a trustee makes its own key for the round. After the end of the round, it fetches the ballots from the clerks and posts its certificate on the board. Then it computes its total from public data, decrypts only that total and publishes it with a proof. When the result is public, it deletes the key.',
+      { fig: 'trustee', cap: 'A trustee makes a key, posts its certificate, publishes one total with a proof, and deletes the key.' },
       { h: 'The steps after the close' },
       { ol: [
-        'Read the lists on Zcash. Wait until the last block of the certificate window has `confirmations` blocks above it.',
-        'Compute the certified lists, and get the leaf list of each of their batch roots at or below the close height.',
-        'Fetch each ballot from two or more observers with different operators, and check it. If none serves a ballot, ask each clerk that set the bit of its list.',
-        'Compute the final list and the encrypted totals. Add the ciphertexts itself.',
-        'Decrypt each total and make the decryption proof.',
-        'Publish the sum and the proof as a static file under its own domain name.'
+        'Read the batch roots of the round on the board.',
+        'For each batch root, fetch the leaf list and the ballots from clerks.',
+        'Send each batch that it holds in full to two or more clerks, so that the other trustees can fetch it.',
+        'Post its certificate on the board in the certificate window.',
+        'When the certificates are final, compute the batch roots that count and the final list. Fetch from clerks each ballot of the final list that it lacks.',
+        'Add the ciphertexts, decrypt each total with a decryption proof, and publish the sum at its own domain.'
       ] },
-      { fig: 'trusteeStepsPlay', cap: 'Read Zcash, fetch the ballots, add, decrypt only the sum, publish.' },
+      { fig: 'trusteeStepsPlay', cap: 'Fetch the batches, post the certificate, decrypt only the sum, publish it.' },
       { h: 'What the rules prevent' },
       { ul: [
         'It does not decrypt before step 1, and it never decrypts a single ballot or a value from a different party.',
@@ -792,7 +791,7 @@
       { h: 'In detail: slices, the sum file and one limit' },
       'The counted list is cut into slices of at most 2^20 ballots. The trustee decrypts each slice in one step and publishes only the full sum, which covers each question of the round.',
       'If T trustees decrypt early, they learn partial results. The rules forbid it, and no mechanism enforces it.',
-      'The sum file sits at `https://<domain>/.well-known/zcash-poll/<config_id>/<round_id>/sum`. Observers fetch it and serve it to wallets. A trustee sends no sum to Zcash and none to the clerks.'
+      'The sum file sits at `https://<domain>/.well-known/zcash-poll/<config_id>/<round_id>/sum`. Clerks fetch it and serve it to wallets. A trustee sends no sum to Zcash and none to the clerks.'
     ],
     src: 'Draft 4, sections 2 to 6, Security and privacy considerations. Draft 3, section 1.'
   },
@@ -839,8 +838,8 @@
       { fig: 'resultStepsPlay', cap: 'Recompute the totals, check each proof, take T sums, combine.' },
       { h: 'What the checks of the result prevent' },
       'The public inputs of a decryption proof are the public key of the trustee and the encrypted total. A total of any other sum has no valid proof, so it is refused.',
-      'To recompute the encrypted totals, a verifier needs every ballot of the final list. It fetches them from the clerks and the observers, which serve them.',
-      'A wallet reads the result from two or more observers. If they differ, the wallet shows that fact.'
+      'To recompute the encrypted totals, a verifier needs every ballot of the final list. It fetches them from the clerks, which serve them.',
+      'A wallet reads the result from two or more clerks. If they differ, the wallet shows that fact.'
     ],
     fig: 'result', live: true, cap: 'Five trustees and a threshold of 3. Select the trustees that publish a sum.',
     src: 'Draft 1, section 12. Draft 3, sections 10 and 11.'
@@ -876,7 +875,7 @@
       'Today one committee of ten organisations runs the servers, the chain and the key. A server sees the IP address of a wallet that uses no relay.',
       { table: { head: ['Party', 'Today', 'Sumi'], rows: [
         ['The public', 'Each piece of a vote, with its choice', 'Each ballot: a tag, a hidden weight and encrypted shares'],
-        ['One operator that gets the vote', 'The choice, its pieces and the IP address', 'A encrypted ballot and the IP address'],
+        ['One operator that gets the vote', 'The choice, its pieces and the IP address', 'An encrypted ballot and the IP address'],
         ['Fewer than the threshold', 'Fewer than 7 of the 10: what their servers see', 'Fewer than T trustees: nothing'],
         ['The threshold', '7 of the 10: the IP address, the balance and the choice of each voter', 'T trustees: the weight and the choice of a ballot, and no IP address'],
         ['A later break-in', 'At 7 of the 10: each past round opens', 'At the trustees: nothing, if the keys were deleted'],
@@ -888,7 +887,7 @@
       { table: { head: ['Case', 'What leaks', 'What limits it'], rows: [
         ['T trustees that collude', 'The weight and the choice of each ballot, with no name', 'Isolated trustees, and a key for one round'],
         ['A wallet that uses no relay', 'Its IP address, to the node it connects to', 'A relay in the wallet'],
-        ['A relay and a node that collude', 'The IP address of a encrypted ballot', 'Two different operators'],
+        ['A relay and a node that collude', 'The IP address of an encrypted ballot', 'Two different operators'],
         ['The server of the [[plugin-2|private query]]', 'That a wallet prepares a ballot', 'It cannot read the query or count the notes'],
         ['The [[receipts-1|batch roots]] on Zcash', 'Roughly when a clerk got a ballot', 'One root can cover many ballots'],
         ['A voter that shows its secret', 'How that voter voted', 'Nothing, as today']
@@ -899,20 +898,20 @@
   {
     id: 'trust-3', subject: 'trust', level: 3, short: 'arguments',
     title: 'Why each guarantee holds, and what it assumes',
-    gist: 'The goals of the board with their assumptions, the arguments for the trustees, and why each party computes the snapshot roots.',
+    gist: 'Only the trustees are trusted. This page gives the reason that each goal of the board holds, and the assumption about the trustees that it needs.',
     needs: ['trust-2'],
     wide: true,
     body: [
       { h: 'What it is' },
       'This page gives the reason that each goal of the board holds, and the assumption that it needs. Then the same for the trustees and for the snapshot roots.',
-      'One case remains. A dishonest majority can certify a list that no honest clerk holds. Then the trustees cannot get its ballots, and the round cannot end.',
+      'In this page, f is the largest number of trustees that can be dishonest or absent, and T is the threshold. If more than f trustees are dishonest, they can set the bits of a batch that no honest trustee holds. Then the round has no result.',
       { h: 'The goals of the board' },
       { table: { head: ['Goal of the board', 'Why it holds', 'Assumption'], rows: [
-        ['Agreement', 'Each party reads the batch roots and the certificates from Zcash and applies one rule.', 'None'],
-        ['Data', 'A majority set the bit of each certified list, so an honest clerk holds it and serves it.', 'A majority of honest clerks'],
-        ['No censorship', 'Each honest clerk includes each valid ballot. The honest majority certifies each honest list.', 'A majority of honest clerks, and the [[close-3|network assumption]]'],
-        ['Conclusion', 'A dishonest minority cannot stop the certification of the honest lists.', 'The same two'],
-        ['No wait', 'The proof of the right to vote is inside the ballot.', 'For the receipt: one honest clerk gets the ballot']
+        ['Agreement', 'Each party reads the batch roots and the certificates from the board and applies one rule.', 'None'],
+        ['Availability', 'At least f + 1 trustees set the bit of each batch that counts, so an honest trustee holds it and sends it to clerks.', 'At most f dishonest trustees'],
+        ['No censorship', 'Each honest trustee fetches each batch that clerks hold and sets its bit.', 'Fewer than T trustees work together, and the [[close-3|network assumption]]'],
+        ['Conclusion', 'The honest trustees certify the batches that they hold.', 'At most f absent or dishonest trustees'],
+        ['No wait', 'The proof of the right to vote is inside the ballot.', 'For the receipt: a clerk posts a root, or the wallet posts its own']
       ] } },
       { h: 'Why the trustees cannot change the result' },
       { ul: [
@@ -921,7 +920,7 @@
       ] },
       'Privacy below the threshold and a correct result rest on the shares and the proofs: [[result-3|why any T sums give the same totals]].',
       { h: 'Why each party computes the snapshot roots' },
-      'The chain at one height gives one set of notes and one set of spent notes. Each set has one root. So no party supplies the roots: each trustee and each observer computes them from its own Zcash node.',
+      'The chain at one height gives one set of notes and one set of spent notes. Each set has one root. So no party supplies the roots: each trustee and each clerk computes them from its own Zcash node.',
       'A result needs T sums, so one honest trustee or more computed the roots itself. One risk stays: one program with a fault gives the same false root to all. So two independent programs should exist.'
       ,{ fig: 'snapshot', cap: 'The chain at one height gives one set. So each party computes it.' }
     ],
@@ -972,9 +971,8 @@
       { h: 'What they are' },
       'The parameters fix the size and the timing of a round. The round file contains them, so each party uses the same values.',
       { table: { head: ['Parameter', 'Value in the ZIPs'], rows: [
-        ['Number of clerks', '5, from 3 to 64'],
-        ['Ballots in one batch root', '1 for a first round'],
-        ['Longest wait before a batch root', '24 blocks, about 10 minutes'],
+        ['Ballots in one batch root, a setting of a clerk', '1, recommended'],
+        ['Longest wait of a clerk before a batch root', '24 blocks, recommended'],
         ['Delay before the certificates', '24 blocks, about 10 minutes'],
         ['Window for the certificates', '48 blocks, about 20 minutes'],
         ['Confirmations', '24 blocks, about 10 minutes']
@@ -982,8 +980,9 @@
       { h: 'Deadlines, amounts and the network' },
       { table: { head: ['Parameter', 'Value in the ZIPs'], rows: [
         ['Deadline for the totals of the trustees', '3,456 blocks, about 24 hours'],
-        ['Time that a clerk keeps the ballots', '103,680 blocks, about 30 days'],
-        ['Amount of an open entry', '100 zatoshis'],
+        ['Time that a clerk keeps the ballots, `retention`', '103,680 blocks, about 30 days'],
+        ['Batch roots in one certificate part', '304'],
+        ['Amount of each record, `record_amount`', '100 zatoshis'],
         ['How far below the tip the snapshot is', '100 blocks'],
         ['Key exchange of the network', 'TLS 1.3 with X25519MLKEM768']
       ] } },
@@ -995,7 +994,7 @@
         'The verifying keys of the circuits.',
         'The hash of the trees of the coinholder module.',
         'How a hardware wallet signs the hidden weight.',
-        'Whether the operator of a trustee may also operate a clerk. One option forbids it.',
+        'The extra wait of a wallet before it acts on a missing receipt, `post_margin`.',
         'A fallback if the encryption costs too much inside the proof: a hash commitment for each share, with a small encryption.'
       ] },
       '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-0-index.md#open-parameters-of-the-whole-set|The index of the ZIPs]] lists every parameter, with its value and its reason.'
@@ -1018,54 +1017,54 @@
     { id: 'sumi', section: 'front', name: 'Sumi', views: [], screens: [
       { t: 'Sumi: a post-quantum, censorship-resistant voting system built on Zcash', front: true,
         x: ['[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-0-index.md|The specifications]] and [[https://github.com/nikkolasg/halo2/tree/hinoki-recursion-showcase|the proof system]] are public. The implementation is a work in progress.'],
-        list: ['Several independent parties receive each ballot, so no single party can keep a ballot out of the count.', 'No party ever decrypts a single vote. The trustees hold the decryption keys, and each trustee decrypts only its total, a share of the sum over all ballots.', 'Each trustee makes its own key without the other trustees. There is no key ceremony and no trusted setup.', 'A laptop makes a ballot for one coin note in about 4 seconds, and anyone can check a ballot in about 0.4 seconds.'],
+        list: ['Anyone can run a clerk, and several clerks receive each ballot, so no single party can keep a ballot out of the count.', 'No party ever decrypts a single vote. The trustees hold the decryption keys, and each trustee decrypts only its total, a share of the sum over all ballots.', 'Each trustee makes its own key without the other trustees. There is no key ceremony and no trusted setup.', 'A laptop makes a ballot for one coin note in about 4 seconds, and anyone can check a ballot in about 0.4 seconds.'],
         fig: 'frontPlay' }
     ] },
     { id: 'today', kick: 'The vote today', section: 'today', name: 'How it works today', views: ['today-2'], screens: [
       { t: 'How coin holders vote today', x: ['Today one committee of ten organisations runs every part of the vote. It receives the votes, records them on its own vote chain, and holds the key that decrypts the result.'], fig: 'todayPlay' },
-      { t: 'What is wrong with it', olist: ['A vote can be left out, because the key holders also run the vote chain and decide what enters.', 'No separation of duties: one group runs every part.', 'The servers see each choice in clear text, so their operators can drop the votes for one option.', 'Each key holder keeps one key for years, and a later break-in opens past rounds. Nothing is post-quantum.', 'Nobody can check the set of spent coins, so a faulty set lets the same coins vote two times.', 'Each round needs a joint key ceremony, and seven key holders together can decrypt the weight of any vote.'], fig: 'weakPlay', deeper: ['today-2'] }
+      { t: 'What is wrong with it', olist: ['A vote can be left out, because the key holders also run the vote chain and decide what enters.', 'No separation of duties: one group runs every part.', 'The servers see each choice in clear text, so their operators can drop the votes for one option.', 'Each key holder keeps a long-term key for years, and that key protects its share of every round key. A later break-in at seven of them opens past rounds, and nothing is post-quantum.', 'Nobody can check the set of spent coins, so a faulty set lets the same coins vote two times.', 'Each round needs a joint key ceremony, and seven key holders together can decrypt the weight of any vote.'], fig: 'weakPlay', deeper: ['today-2'] }
     ] },
     { id: 'goals', kick: 'The goals', section: 'new', name: 'The goals', views: ['goals-2'], screens: [
-      { t: 'The five goals of the system', list: ['[[cast|Censorship resistant]]. No single party can keep a valid ballot out of the count, and only a majority of the clerks together can.', '[[encryption|Private]]. No party learns how a person voted, or with how many coins, unless a threshold of the trustees work together.', '[[result|Verifiable]]. Anyone can check each step, from a single ballot to the final result.', '[[pq|Post-quantum]]. The votes, the proofs and the records use schemes that a quantum computer cannot break.', '[[auth|Modular]]. The rule that says who may vote can be replaced, and no other part of the system changes.'], fig: 'goalsPlay', deeper: ['goals-2'] }
+      { t: 'The five goals of the system', list: ['[[cast|Censorship resistant]]. No clerk can keep a valid ballot out of the count, and only the threshold of trustees together can.', '[[encryption|Private]]. No party learns how a person voted, or with how many coins, unless a threshold of the trustees work together.', '[[result|Verifiable]]. Anyone can check each step, from a single ballot to the final result.', '[[pq|Post-quantum]]. The votes, the proofs and the records use schemes that a quantum computer cannot break.', '[[auth|Modular]]. The rule that says who may vote can be replaced, and no other part of the system changes.'], fig: 'goalsPlay', deeper: ['goals-2'] }
     ] },
     { id: 'roles', kick: 'The parties', section: 'new', name: 'The parties', views: ['roles-2'], screens: [
-      { t: 'Separate the roles', big: true, p: 'Each goal depends on which party holds what. A party that holds both the ballots and the keys that decrypt them can leave a vote out and read the others.', m: 'Four kinds of parties share the work: the wallets, the observers, the clerks and the trustees. The clerks hold the ballots but no key. The trustees hold the keys, receive nothing from a voter, and never decrypt a single vote.' },
-      { t: 'The wallet', x: ['The first party is the wallet of the voter. The wallet builds the whole ballot, with the proofs that the ballot is valid, on the device of the voter. Then it sends the ballot to observers and clerks, and no server sees the private data of the vote.'], fig: 'roleWallet' },
-      { t: 'Observers', x: ['The wallet sends its ballot to observers. An observer is a node that stores each ballot, checks the proofs of the ballot and passes it on to other nodes. Anyone can run an observer at any time, without permission.'], fig: 'roleObserver' },
-      { t: 'The board', x: ['A voting system needs one public record of the ballots that every party sees in the same order and that no party can change. The voting literature calls it a bulletin board, and this site calls it the board.', 'In Sumi, Zcash is the board. A ballot is too large for a Zcash transaction. So the board holds one hash for each batch of ballots, and the clerks keep the ballots themselves.'], fig: 'roleBoard' },
-      { t: 'Clerks', x: ['Some observers have one more duty: they are the clerks. A clerk writes on the board one hash for each batch of ballots that it receives, and it keeps those ballots available to anyone. So the board shows which ballots the clerks received.', 'The clerks are a named, fixed set. The round file lists them. It is the public file that sets the rules of one round, and the administrators of the round sign it.'], fig: 'roleClerk' },
-      { t: 'Trustees', x: ['The last party is the trustees. A trustee holds a decryption key. After the round, it decrypts only its total, which is its share of the sum over all ballots, and it publishes that total. No voter ever contacts a trustee.'], fig: 'roleTrustee' },
-      { t: 'All four together', m: 'The wallet sends its ballot to at least one clerk and one other observer. They hold no key, so they cannot read the ballot. Each clerk writes a receipt on Zcash, which is a batch root that covers the ballot. After the round, the trustees fetch the ballots that count from the observers.', fig: 'rolesPlay', deeper: ['roles-2'] }
+      { t: 'Separate the roles', big: true, p: 'Each goal depends on which party holds what. A party that holds both the ballots and the keys that decrypt them can leave a vote out and read the others.', m: 'Three kinds of parties share the work: the wallets, the clerks and the trustees, and all of them read one board. The clerks hold the ballots but no key. The trustees hold the keys, receive nothing from a voter, and never decrypt a single vote.' },
+      { t: 'The wallet', x: ['The first party is the wallet of the voter. The wallet builds the whole ballot, with the proofs that the ballot is valid, on the device of the voter. Then it sends the ballot to two or more clerks, and no server sees the private data of the vote.'], fig: 'roleWallet' },
+      { t: 'Clerks', x: ['A clerk is a program that anyone can run. It receives ballots, checks them, stores them, passes them on to other clerks and serves them to anyone.', 'A clerk that is started with a Zcash key also posts batch roots on the board, which the next screen explains. That key is a setting of the program, and every clerk follows the same rules.'], fig: 'roleClerk' },
+      { t: 'The board', x: ['A voting system needs one public record of the ballots that every party sees in the same order and that no party can change. The voting literature calls it a bulletin board, and this site calls it the board.', 'In Sumi, Zcash is the board. A ballot is too large for a Zcash transaction, so the board holds one hash for each batch of ballots, called a batch root. Any party can post a batch root, and the clerks keep the ballots themselves.'], fig: 'roleBoard' },
+      { t: 'Trustees', x: ['The last party is the trustees. A trustee holds a decryption key. After the round, it states on the board which batches of ballots it holds. Then it decrypts only its total, which is its share of the sum over all ballots. No voter ever contacts a trustee.', 'The round file is the public file that sets the rules of one round. The administrators of the round sign it, and it names the trustees.'], fig: 'roleTrustee' },
+      { t: 'All the parties together', m: 'The wallet sends its ballot to two or more clerks. They hold no key, so they cannot read the ballot. A clerk posts a batch root that covers the ballot on the board, and that batch root is the receipt of the wallet. After the round, the trustees fetch the ballots from the clerks.', fig: 'rolesPlay', deeper: ['roles-2'] }
     ] },
     { id: 'ballot', kick: 'The ballot', section: 'new', name: 'The ballot', views: ['ballot-2'], screens: [
       { t: 'Put the vote and its proofs in one encrypted ballot', p: 'Today a helper server builds one of the proofs of a vote: the proof that reveals each share of the vote on the vote chain. For that, the wallet sends the server the choice and a secret blinding value.', m: 'The wallet makes one ballot for all questions of the round. The ballot holds the encrypted vote, two proofs and an anonymous tag. The tag is a public value that lets each set of keys count once.', c: 'The price: a ballot is about 214 kB, and its two proofs take most of that space.', fig: 'ballotPlay', deeper: ['ballot-2'] }
     ] },
     { id: 'cast', kick: 'Goal 1, censorship resistant: casting', section: 'new', name: 'Casting', views: ['cast-2'], screens: [
-      { t: 'Give each ballot many ways in', p: 'The first goal is that no single party can keep a ballot out. If only one party can receive the ballot, that party can block it.', m: 'A voter can send the ballot to a clerk or to an observer. A voter can also write a hash of the ballot directly on Zcash, and pay the fee from the shielded pool. This hash is an open entry, which is public evidence that the ballot exists.', c: 'The price: an open entry costs the voter a fee. It holds only the hash of the ballot, so it does not make the ballot count, and anyone can show it as evidence.', fig: 'castWays' },
-      { t: 'Spread each ballot across independent nodes', p: 'A clerk and an observer are nodes, and any single node can drop a ballot.', m: 'Each node passes every valid ballot to other nodes, as in the peer-to-peer network of Bitcoin. A node sees only an encrypted ballot, so it cannot choose which votes to drop by their content.', c: 'The price: a node sees the IP address of a wallet that connects without a relay such as Tor.', fig: 'castPlay', deeper: ['cast-2'] }
+      { t: 'Give each ballot many ways in', p: 'The first goal is that no single party can keep a ballot out. If only one party can receive the ballot, that party can block it.', m: 'A wallet sends the ballot to two or more clerks with different operators. If no receipt comes in time, the wallet sends the ballot to other clerks. It can also post a batch root over its own ballot on the board, and it still sends the ballot itself to clerks. That batch root counts like any other.', c: 'The price: a wallet that posts its own batch root pays the fee of that record, about 0.0005 ZEC.', fig: 'castWays' },
+      { t: 'Spread each ballot across many clerks', p: 'Any single clerk can drop a ballot.', m: 'Each clerk passes every valid ballot to other clerks, as in the peer-to-peer network of Bitcoin. A clerk sees only an encrypted ballot, so it cannot choose which votes to drop by their content.', c: 'The price: a clerk sees the IP address of a wallet that connects without a relay such as Tor.', fig: 'castPlay', deeper: ['cast-2'] }
     ] },
     { id: 'board', kick: 'Goal 1, censorship resistant: the board', section: 'new', name: 'The board', views: ['receipts-2'], screens: [
-      { t: 'Use Zcash as the board', big: true, p: 'The ballots now spread across many nodes, so all parties must read the same record of them: the board. Today the board is a separate vote chain, and the committee that holds the decryption key runs it.', m: 'In Sumi, Zcash is the board. The clerks write their records as ordinary transparent Zcash transactions. Zcash puts all transactions in one order and gives each one a block height. After enough confirmations, nobody can change a past block. So the vote needs no chain of its own.' },
-      { t: 'Put only a hash of the ballots on the board', p: 'A record on Zcash is small. A ballot is about 214 kB, but the data output of a Zcash transaction holds only about 80 bytes.', m: 'A clerk writes a batch root on the board: one 32-byte hash that covers many ballots.', c: 'The price: a hash proves that a ballot existed, but nobody can count a hash.', fig: 'boardChain' },
-      { t: 'Add a data availability layer: the clerks', p: 'So some party must keep the ballots. Each party that computes the result needs every ballot of the count.', m: 'A data availability layer is a set of parties that keeps data available to anyone. Here it is a named, fixed set of clerks. Each clerk holds every ballot that it receives, serves it to anyone, and writes a receipt on the board for each batch.', c: 'The price: the ballots stay available only while a majority of the clerks is honest.', fig: 'receiptsPlay', deeper: ['receipts-2'] }
+      { t: 'Use Zcash as the board', big: true, p: 'The ballots now spread across many clerks, so all parties must read the same record of them: the board. Today the board is a separate vote chain, and the committee that holds the decryption key runs it.', m: 'In Sumi, Zcash is the board. Each record is a transparent Zcash transaction that pays a small amount to the address of the round, which the round file names. Zcash puts all transactions in one order and gives each one a block height. After enough confirmations, nobody can change a past block. So the vote needs no chain of its own.' },
+      { t: 'Put only a hash of the ballots on the board', p: 'A record on Zcash is small. A ballot is about 214 kB, but the data output of a Zcash transaction holds only about 80 bytes.', m: 'A batch root on the board is one 32-byte hash that covers many ballots. Any party can post one, and a clerk that runs with a Zcash key posts one for the ballots that it receives.', c: 'The price: a hash proves that a ballot existed, but nobody can count a hash.', fig: 'boardChain' },
+      { t: 'Let the clerks keep the ballots available', p: 'So some party must keep the ballots. Each party that computes the result needs every ballot of the count.', m: 'A data availability layer is a set of parties that keeps data available to anyone. Here it is every clerk that runs: each clerk keeps each valid ballot that it receives and serves it to anyone.', c: 'The price: one clerk alone can lose a ballot, so the count asks the trustees to fetch and keep each batch.', fig: 'receiptsPlay', deeper: ['receipts-2'] }
     ] },
     { id: 'agree', kick: 'Goal 1, censorship resistant: agreement', section: 'new', name: 'Agreement', views: ['close-2'], screens: [
-      { t: 'Count what a majority of clerks confirms', p: 'Each clerk keeps its own list of ballots, and two lists can differ. All parties must agree on which ballots are available, or they count different ballots.', m: 'After the end of the round, each clerk states on the board which lists it holds in full. A list counts when more than half of the clerks state that they hold it, and it is then a certified list.', c: 'The price: a dishonest majority of the clerks can keep a ballot out of the count, or stop the count.', fig: 'closePlay', deeper: ['close-2'] }
+      { t: 'Count each batch that enough trustees hold', p: 'Two clerks can hold different ballots, and a batch root is useless if nobody can get its ballots. All parties must agree on which batches are available, or they count different ballots.', m: 'After the round, each trustee posts a certificate on the board: one bit for each batch root, set when it holds that whole batch. A batch counts when more trustees hold it than the round file allows to be dishonest, so at least one honest trustee holds it.', c: 'The price: each trustee pays for its certificate, about 0.0005 ZEC for each part of 304 batch roots.', fig: 'closePlay', deeper: ['close-2'] }
     ] },
     { id: 'inputs', kick: 'Goal 1, censorship resistant: who may vote', section: 'new', name: 'Who may vote', views: [], screens: [
-      { t: 'Let each party compute who may vote, from Zcash', p: 'One more input decides the vote: the set of notes that were spent before the snapshot, a fixed block height. A note that is not in this set may vote. Today one party computes this set, and everyone must trust that party.', m: 'In Sumi no party is trusted for this set. Each trustee and each observer computes it from its own Zcash node, and all of them get the same value.', fig: 'inputsPlay' }
+      { t: 'Let each party compute who may vote, from Zcash', p: 'One more input decides the vote: the set of notes that were spent before the snapshot, a fixed block height. A note that existed at the snapshot and is not in this set may vote. Today one party computes this set, and everyone must trust that party.', m: 'In Sumi no party is trusted for this set. Each trustee and each clerk can compute it from its own Zcash node, and all of them get the same value.', fig: 'inputsPlay' }
     ] },
     { id: 'encryption', kick: 'Goal 2, private: encryption', section: 'new', name: 'Encryption', views: ['encryption-2'], screens: [
       { t: 'Add up the votes while they are encrypted', p: 'The second goal is that no party sees a choice or a weight. But whoever can decrypt a single vote learns how a person voted.', m: 'The wallet puts the weight on the chosen option and zero on the others. It splits this vote into one share for each trustee and encrypts the shares with a lattice encryption. Anyone can add encrypted votes, and only sums are ever decrypted.', c: 'The price: each ballot holds about 12 kB of ciphertext, and the noise of the encryption limits one decryption to about a million ballots.', fig: 'encAddPlay' }
     ] },
     { id: 'trustees', kick: 'Goal 2, private: the trustees', section: 'new', name: 'The trustees', views: ['setup-2', 'count-2'], screens: [
-      { t: 'Keep each trustee isolated', p: 'Only sums are decrypted, and a decryption needs keys. Today all key holders must take part in one key ceremony, so a round waits for every key holder.', m: 'Each trustee makes its own key for the round, without the other trustees. The wallet gives each trustee its own share of the vote. The vote proof shows that the shares lie on one polynomial, so any threshold of totals gives the same result.', c: 'The price: each ballot holds one share for each trustee, about 100 bytes for each trustee and each question.', fig: 'isolatedPlay', deeper: ['setup-2'] },
+      { t: 'Keep each trustee isolated', p: 'Only sums are decrypted, and a decryption needs keys. Today all key holders must take part in one key ceremony, so a round waits for every key holder.', m: 'Each trustee makes its own key for the round, without the other trustees. It exchanges no message with a different trustee and accepts no connection: it reads the board and the clerks, posts its certificate on the board, and publishes its total.', c: 'The price: each ballot holds one share for each trustee, about 100 bytes for each trustee and each question.', fig: 'isolatedPlay', deeper: ['setup-2'] },
+      { t: 'Give each trustee its own share of each vote', big: true, p: 'With no common key, the trustees must still decrypt parts of the same votes, and the parts must fit together.', m: 'The wallet gives each trustee its own share of the vote, encrypted to the key of that trustee. The vote proof shows that the shares lie on one polynomial, so any threshold of totals gives the same result.' },
       { t: 'Decrypt only sums, never a single vote', p: 'Each trustee now holds a key. A trustee that decrypts one ballot learns one vote.', m: 'Each trustee adds up its encrypted shares of all ballots, decrypts only that sum, and publishes it as its total, with a proof.', fig: 'countPlay', deeper: ['count-2'] }
     ] },
     { id: 'result', kick: 'Goal 3, verifiable: the checks', section: 'new', name: 'Verifiable', views: ['result-2'], screens: [
       { t: 'Check each step, from the ballot to the result', p: 'The third goal is that anyone can check each step. A step that only one party can check must be trusted.', m: 'Two steps come with a proof, and the third needs none. Each ballot proves that its encrypted vote uses the right weight on one option, which is called verifiable encryption. Each total of a trustee comes with a decryption proof. Anyone computes the final result from these totals.', fig: 'verifyPlay' },
-      { t: 'Make the sum public, and tie each total to it', p: 'Each trustee publishes its own total, so each total must be right. A trustee could publish a false total, or the total of a different set of ballots.', m: 'The counted list holds the first valid ballot for each tag in the certified lists, and it is public. Anyone adds the encrypted ballots of that list. Each total comes with a decryption proof for exactly that sum.', c: 'The price: a party that checks a total needs every counted ballot, so the ballots must stay available.', fig: 'encCheckPlay', deeper: ['encryption-2'] },
-      { t: 'Let anyone compute the result', p: 'Each total is now public and checked. But if only one party combines the totals, everyone must trust that party, and its absence stops the vote.', m: 'Any party takes T valid totals and combines them by interpolation into the result. T is the threshold that the round file sets. If a trustee is absent, the result still comes.', fig: 'resultPlay', deeper: ['result-2'] }
+      { t: 'Make the sum public, and tie each total to it', p: 'Each trustee publishes its own total, so each total must be right. A trustee could publish a false total, or the total of a different set of ballots.', m: 'The counted list holds the first valid ballot for each tag in the batches that count, and it is public. Anyone adds the encrypted ballots of that list. Each total comes with a decryption proof for exactly that sum.', c: 'The price: a party that checks a total needs every counted ballot, so the ballots must stay available.', fig: 'encCheckPlay', deeper: ['encryption-2'] },
+      { t: 'Let anyone compute the result', p: 'Each total is now public and checked. But if only one party combines the totals, everyone must trust that party, and its absence stops the vote.', m: 'Any party takes the threshold number of valid totals and combines them by interpolation into the result. The round file sets this threshold. If a trustee is absent, the result still comes.', fig: 'resultPlay', deeper: ['result-2'] }
     ] },
     { id: 'pq', kick: 'Goal 4, post-quantum', section: 'new', name: 'Post-quantum', views: [], screens: [
       { t: 'Use only post-quantum methods for what is recorded', fig: 'pqPlay', p: 'The fourth goal is that a vote recorded today stays secret. A quantum computer can break an encryption that uses elliptic curves.', m: 'The votes use a lattice encryption, the proofs use only hash functions, and each record on the board has a post-quantum signature, Bonsai.', c: 'The price: post-quantum proofs are large, about 200 kB for each ballot.' , deeper: ['goals-3'] }
@@ -1075,15 +1074,15 @@
       { t: 'Prove the right to vote and vote in the same ballot', p: 'Today a voter first registers, and then votes in a second message, so the two messages are linked in time.', m: 'There is no registration step. The proof of the right to vote is part of the ballot, next to the encrypted vote, and this part can be replaced.', fig: 'authFlow', deeper: ['plugin-2'] }
     ] },
     { id: 'trust', kick: 'What we trust', section: 'new', name: 'What we trust', views: ['trust-2'], screens: [
-      { t: 'What the trustees are trusted for', x: ['The trustees hold the decryption keys. Privacy holds as long as fewer than T trustees work together, because then nobody can read a single vote.', 'At least T trustees must publish their totals, or there is no result. No trustee can change the result, because each total comes with a proof.'], fig: 'trustTrustees', deeper: ['trust-2'] },
-      { t: 'What the clerks are trusted for', x: ['A clerk cannot choose which ballots to drop. A ballot is fully encrypted and its tag is anonymous, so a clerk cannot tell who sent a ballot or which option it holds.', 'A dropped ballot is also visible. Suppose that an open entry put the hash of a ballot on the board before the end of the round. If no certified list holds that ballot, anyone can see the omission on the board.', 'The count still trusts a majority of clerks to state truthfully which ballots they hold. A dishonest majority can leave ballots out, or stop the count when it refuses to certify lists. It cannot read, change or forge a vote.'], fig: 'trustClerks', deeper: ['trust-2'] }
+      { t: 'What the trustees are trusted for', x: ['Only the trustees are trusted, and no clerk is trusted.'], list: ['Nobody reads a single vote, unless the threshold of trustees work together.', 'A ballot that clerks hold under a batch root is counted, unless the threshold of trustees work together.', 'Each counted ballot stays available, unless more trustees are dishonest than the round file allows.', 'The round has a result, unless more trustees fail than the round file allows.', 'The administrators of a round choose the trustees and sign the round file, so a voter also trusts that choice.'], fig: 'trustTrustees', deeper: ['trust-2'] },
+      { t: 'Why no clerk is trusted', x: ['A clerk can drop a ballot, but it cannot choose a ballot by its content. A ballot is encrypted and its tag is anonymous, so a clerk cannot tell who sent a ballot or which option it holds.', 'A wallet sends each ballot to more than one clerk, anyone can run a clerk, and a wallet can post its own batch root. So dishonest clerks cannot keep a ballot out of the count.'], fig: 'trustClerks', deeper: ['trust-2'] }
     ] },
     { id: 'cost', kick: 'The cost', section: 'new', name: 'The cost', views: ['receipts-3'], screens: [
-      { t: 'Let the clerks pay for the records', p: 'Each record on Zcash pays a fee, and someone must pay it. A fee for each voter puts a price on a vote.', m: 'Each clerk pays for its own records, and one record costs about 0.0005 ZEC. With one record for each ballot, each clerk pays about 0.2 ZEC for 400 voters. A voter pays no fee, unless it writes an optional open entry.', fig: 'costPlay', deeper: ['receipts-3'] }
+      { t: 'Let the party that posts a record pay for it', p: 'Each record on Zcash pays a fee, and someone must pay it. A fee for each voter puts a price on a vote.', m: 'The party that posts a batch root pays its fee, about 0.0005 ZEC, and nobody has a duty to post. A clerk that posts one root for each ballot pays about 0.2 ZEC for 400 voters. A voter pays nothing, unless its wallet posts its own batch root. Each trustee pays about 0.0005 ZEC for each part of its certificate.', fig: 'costPlay', deeper: ['receipts-3'] }
     ] },
     { id: 'status', kick: 'Benchmarks and links', section: 'new', name: 'Benchmarks and links', views: ['status-2'], screens: [
       { t: 'What is measured', x: ['Last come the measurements. On a laptop with 6 threads, a wallet with one note makes a ballot in about 3.8 seconds. Each further note adds about 2 seconds. Anyone can check a ballot, with any number of notes, in about 0.42 seconds.'], fig: 'statusPlay', deeper: ['status-2'] },
-      { t: 'Specifications and code', big: true, x: ['Six [[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-0-index.md|ZIPs]] specify the system. The code is in progress.'], list: ['The proof system is a [[https://github.com/nikkolasg/halo2/tree/hinoki-recursion-showcase|fork of Hinoki]] ([[https://hackmd.io/@nikkolasg/r14Qu4OxQe|overview]]).', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-1-voting-layer.md|1. The ballot, the encryption and the count]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-2-log-on-zcash.md|2. A public log on Zcash]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-3-board.md|3. The board: clerks, observers, certificates]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-4-trustee-operation.md|4. The trustees]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-5-coinholder-plugin.md|5. The authentication of coin holders]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-6-network.md|6. The network]]'] }
+      { t: 'Specifications and code', big: true, x: ['Six [[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-0-index.md|ZIPs]] specify the system. The code is in progress.'], list: ['The proof system is a [[https://github.com/nikkolasg/halo2/tree/hinoki-recursion-showcase|fork of Hinoki]] ([[https://hackmd.io/@nikkolasg/r14Qu4OxQe|overview]]).', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-1-voting-layer.md|1. The ballot, the encryption and the count]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-2-log-on-zcash.md|2. A public log on Zcash]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-3-board.md|3. The board: clerks and certificates]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-4-trustee-operation.md|4. The trustees]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-5-coinholder-plugin.md|5. The authentication of coin holders]]', '[[https://github.com/nikkolasg/zips/blob/pq-coinholder-polling/zips/draft-nikkolasg-pq-polling-6-network.md|6. The network]]'] }
     ] }
   ];
 
@@ -1103,8 +1102,8 @@
     'cast-3': { concept: 'cast', parent: 'cast-2', slug: 'privacy', name: 'Network privacy' },
     'receipts-2': { concept: 'board', slug: 'log', name: 'Records on the board', title: 'The records of the clerks on the board' },
     'receipts-3': { concept: 'cost', slug: 'costs', name: 'Costs', title: 'What the records of the clerks cost' },
-    'close-2': { concept: 'agree', slug: 'certificates', name: 'Certificates', title: 'How the clerks agree on the final list' },
-    'close-3': { concept: 'agree', parent: 'close-2', slug: 'why', name: 'Why certificates', title: 'Why the clerks write certificates' },
+    'close-2': { concept: 'agree', slug: 'certificates', name: 'Certificates', title: 'How the trustees fix the final list' },
+    'close-3': { concept: 'agree', parent: 'close-2', slug: 'why', name: 'Why certificates', title: 'Why the trustees state what they hold' },
     'setup-2': { concept: 'trustees', slug: 'round-file', name: 'Round file and keys', title: 'The round file: who writes it, and what it prevents' },
     'setup-3': { concept: 'trustees', parent: 'setup-2', slug: 'key-signature', name: 'Key signature', title: 'What the checks of the setup stop' },
     'count-2': { concept: 'trustees', slug: 'steps', name: 'Trustee steps', title: 'What a trustee does' },
@@ -1132,16 +1131,15 @@
     { k: 'vote-proof', re: '\\bvote proofs?\\b', page: 'ballot', name: 'Vote proof', def: 'The vote proof is the proof in a ballot that shows that the encrypted vote is valid and uses the right weight.' },
     { k: 'decryption-proof', re: '\\bdecryption proofs?\\b', page: 'trustees#2', name: 'Decryption proof', def: 'The decryption proof is the proof that a trustee publishes with its total. It shows that the total is the correct decryption of the public sum.' },
     { k: 'key-signature', re: '\\bkey signatures?\\b', page: 'setup-2', name: 'Key signature', def: 'The key signature is a signature that each trustee makes with its round key. It proves that the trustee knows its secret key.' },
-    { k: 'round-file', re: '\\bround files?\\b', page: 'trustees', name: 'Round file', def: 'The round file is the public file that sets the rules of one round, and the administrators of the round sign it. It names the questions, the start and end heights, the snapshot, the clerks and the key of each trustee. The administrators write and sign its first part, and each trustee adds and confirms its own key.' },
+    { k: 'round-file', re: '\\bround files?\\b', page: 'trustees', name: 'Round file', def: 'The round file is the public file that sets the rules of one round, and the administrators of the round sign it. It names the questions, the start and end heights, the snapshot, the address of the round, the threshold, and the trustees with the key and the board receiver of each. It names no clerk.' },
     { k: 'round-key', re: '\\bround keys?\\b', page: 'trustees', name: 'Round key', def: 'The round key is the key that a trustee makes for one round only, without the other trustees. Its public part is in the round file.' },
-    { k: 'batch-rule', re: '\\bbatch rule\\b', page: 'receipts-2', name: 'Batch rule', def: 'A clerk writes a batch root as soon as it holds `batch_size` new ballots, or when the `posting_window` ends with at least one new ballot. A first round uses a batch size of 1, so each ballot gets its receipt at once, and a posting window of 24 blocks.' },
-    { k: 'batch-root', re: '\\bbatch roots?\\b', page: 'board#2', name: 'Batch root', def: 'A batch root is a small record of a clerk on the board. It is one hash that covers the ballots that the clerk received since its last root.' },
-    { k: 'open-entry', re: '\\bopen entr(?:y|ies)\\b', page: 'cast', name: 'Open entry', def: 'An open entry is a Zcash transaction in which a wallet writes the hash of its ballot. It is public evidence that the ballot exists. The ballot counts only when it is in a certified list.' },
+    { k: 'batch-rule', re: '\\bbatch rule\\b', page: 'receipts-2', name: 'Batch rule', def: 'The batch rule is a setting of a clerk that posts batch roots. The recommended setting is one root for each ballot, and never later than 24 blocks after a ballot arrives. A clerk can also put many ballots under one root, which costs less.' },
+    { k: 'batch-root', re: '\\bbatch roots?\\b', page: 'board#2', name: 'Batch root', def: 'A batch root is a record on the board: one hash that covers a batch of ballots. Any party can post one, and a wallet can post one over its own ballot.' },
     { k: 'leaf-list', re: '\\bleaf lists?\\b', page: 'receipts-2', name: 'Leaf list', def: 'The leaf list is the list of the ballot hashes under one batch root. The clerk gives it to the network.' },
-    { k: 'final-list', re: '\\bfinal list\\b', page: 'agree', name: 'Final list', def: 'The final list is the list of the ballots of the certified lists, in the order of their batch roots on Zcash.' },
+    { k: 'final-list', re: '\\bfinal list\\b', page: 'agree', name: 'Final list', def: 'The final list is the list of the ballots under the batch roots that count, in the order of the board.' },
     { k: 'counted-list', re: '\\bcounted list\\b', page: 'ballot-2', name: 'Counted list', def: 'The counted list is the final list without the invalid ballots, and with only the first ballot for each tag.' },
-    { k: 'close-delay', re: '\\bclose delay\\b', page: 'close-2', name: 'Close delay', def: 'The close delay is the wait of 24 blocks, about 10 minutes, after the close height, before the clerks write their certificates.' },
-    { k: 'certificate', re: '\\bcertificates?\\b', page: 'agree', name: 'Certificate', def: 'A certificate is the one record that a clerk writes after the close. It holds one bit for each clerk. A set bit means that the writer holds every ballot under the batch roots of that clerk up to the close.' },
+    { k: 'close-delay', re: '\\bclose delay\\b', page: 'close-2', name: 'Close delay', def: 'The close delay is the wait of 24 blocks after the close height, before the trustees post their certificates.' },
+    { k: 'certificate', re: '\\bcertificates?\\b', page: 'agree', name: 'Certificate', def: 'A certificate is the statement that a trustee posts on the board after the round. It holds one bit for each batch root, and a set bit means that the trustee holds every ballot of that batch.' },
     { k: 'share-moduli', re: '\\bshare modul(?:i|us)\\b', page: 'encryption-2', name: 'Share moduli', def: 'The share moduli are the primes p_j modulo which the shares are computed. Sumi uses two primes of about 14 bits.' },
     { k: 'scale', re: '\\bscale factor\\b', page: 'encryption-2', name: 'Scale factor', def: 'The scale factor Δ = q / p is the factor that lifts a share above the noise of the encryption. Here q is the modulus of the encryption and p is a share modulus.' },
     { k: 'ciphertext', re: '\\bciphertexts?\\b', page: 'encryption-2', name: 'Ciphertext', def: 'A ciphertext is one encrypted message. It has one part that all trustees share, and one small part for each trustee.' },
@@ -1153,16 +1151,16 @@
     { k: 'malleable', re: '\\bnon-malleable\\b', page: 'ballot-3', name: 'Non-malleable', def: 'A proof is non-malleable when nobody can change it into a different valid proof.' },
     { k: 'bonsai', re: '\\bBonsai\\b', page: 'receipts-2', name: 'Bonsai', def: 'Bonsai is a post-quantum, hash-based signature for transparent Zcash outputs, specified by ZIP 273 and ZIP 274.', cs: true },
     { k: 'suite', re: '\\bsuites?\\b', page: 'setup-2', name: 'Suite', def: 'The suite is the named set of choices of a round: the hash, the encryption, the proof system, the record format and the authentication module.' },
-    { k: 'confirmations', re: '\\bconfirmations\\b', page: 'receipts-2', name: 'Confirmations', def: 'The confirmations are the number of blocks above a record before the record counts: 24 blocks, about 10 minutes.' },
+    { k: 'confirmations', re: '\\bconfirmations\\b', page: 'receipts-2', name: 'Confirmations', def: 'The confirmations are the number of blocks above a record before the record counts: 24 blocks.' },
     { k: 'tag', re: '\\btags?\\b', page: 'ballot', name: 'Anonymous tag', def: 'The anonymous tag is a public value of a ballot. The wallet computes it from the secret of the voter and the round. Only the first ballot with a given tag counts.' },
-    { k: 'observer', re: '\\bobservers?\\b', page: 'roles#3', name: 'Observer', def: 'An observer is a node that stores, checks and passes on every ballot. Anyone can run an observer, without permission.' },
-    { k: 'clerk', re: '\\bclerks?\\b', page: 'roles#5', name: 'Clerk', def: 'A clerk is an observer with one more duty. It writes on the board a hash of the ballots that it holds, and it keeps those ballots available to anyone. The clerks are a named, fixed set that the round file lists.' },
-    { k: 'trustee', re: '\\btrustees?\\b', page: 'roles#6', name: 'Trustee', def: 'A trustee holds a decryption key that it makes for one round. No voter sends anything to a trustee, and a trustee decrypts only its own total.' },
-    { k: 'threshold', re: '\\b(?:threshold|T)\\b', page: 'result', name: 'Threshold T', def: 'The threshold T is the number of trustees that the count needs. With N trustees, N − T of them can be absent.', cs: true },
+    { k: 'clerk', re: '\\bclerks?\\b', page: 'roles#3', name: 'Clerk', def: 'A clerk is a program that anyone can run. It receives ballots, checks them, stores them, passes them on to other clerks and serves them to anyone. A clerk that runs with a Zcash key also posts batch roots on the board.' },
+    { k: 'trustee', re: '\\btrustees?\\b', page: 'roles#5', name: 'Trustee', def: 'A trustee holds a decryption key that it makes for one round. After the round, it posts a certificate of the batches that it holds, and it decrypts only its own total. No voter sends anything to a trustee.' },
+    { k: 'threshold', re: '\\b(?:threshold|T)\\b', page: 'result', name: 'Threshold T', def: 'The threshold T is the number of trustee totals that the result needs. With N trustees, at most f of them can be dishonest or absent, f is less than N / 2, and T = N − f.', cs: true },
     { k: 'snapshot', re: '\\bsnapshot\\b', page: 'plugin-2', name: 'Snapshot', def: 'The snapshot is the Zcash block height that fixes which notes may vote in a round.' },
     { k: 'close', re: '\\b(?:the close|close height)\\b', page: 'agree', name: 'The close', def: 'The close is the block height at which the round ends. Only batch roots at or below it count.' },
-    { k: 'clerk-list', re: '\\blists? of (?:a|the|each) clerk\\b', page: 'agree', name: 'List of a clerk', def: 'The list of a clerk is the set of ballots under its batch roots up to the end of the round.' },
-    { k: 'hinoki', re: '\\bHinoki\\b', page: 'status', name: 'Hinoki', def: 'Hinoki is a prover for halo2, the proof system of Zcash, that uses only hash functions.', cs: true },
+    { k: 'hinoki', re: '\\bHinoki\\b', page: 'status', name: 'Hinoki', def: 'Hinoki is a prover for halo2 circuits that uses only hash functions, in place of the curve-based commitments of halo2.', cs: true },
+    { k: 'board-receiver', re: '\\bboard receivers?\\b', page: 'setup-2', name: 'Board receiver', def: 'The board receiver of a trustee is a transparent Zcash receiver with its Bonsai key data. Each certificate part of that trustee spends from it and pays to the address of the round.' },
+    { k: 'counts-root', re: '\\bbatch roots? that counts?\\b', page: 'agree', name: 'Batch root that counts', def: 'A batch root counts when more trustees set its bit than can be dishonest, so at least one honest trustee holds its batch.' },
     { k: 'board', re: '\\bthe board\\b', page: 'roles#4', name: 'The board', def: 'A voting system needs one public record of the ballots that every party sees in the same order and that no party can change. The voting literature calls it a bulletin board, and this site calls it the board. In Sumi, Zcash is the board.' }
   ];
 

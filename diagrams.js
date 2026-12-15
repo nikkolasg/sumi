@@ -202,20 +202,20 @@
     s += box(26, 58, 218, 46, 'Submission servers', 'they meet the voter');
     s += box(26, 112, 218, 46, 'Validators', 'they run the vote chain');
     s += box(26, 166, 218, 46, 'Key holders', 'they decrypt');
-    s += box(300, 40, 250, 62, 'Clerks and observers', 'meet the voter, hold no decryption key');
+    s += box(300, 40, 250, 62, 'Clerks', 'receive the ballots, hold no decryption key');
     s += '<line class="rule ink" stroke-width="4" x1="300" y1="133" x2="550" y2="133" style="stroke-width:4"/>' + lab(425, 124, 'Above the line nobody holds a key, and below it nobody meets a voter.', 'ink', 'middle');
     s += box(300, 164, 250, 62, 'Trustees', 'hold a key, meet no voter');
-    host.innerHTML = svg(560, 240, 'Today one group runs the servers, the chain and the key. In Sumi, clerks and observers receive the ballots and trustees hold the keys.', s);
+    host.innerHTML = svg(560, 240, 'Today one group runs the servers, the chain and the key. In Sumi, clerks receive the ballots and trustees hold the keys.', s);
   };
   D.voteChain = function (host) {
     var s = lab(10, 18, 'Today') + lab(300, 18, 'Sumi');
     s += box(10, 34, 100, 50, 'A piece', 'of a vote') + arrow(110, 59, 150, 59) + box(150, 30, 110, 58, 'Validators', 'two thirds decide', 'seal');
     s += arrow(205, 88, 205, 132) + box(150, 132, 110, 50, 'Vote chain', '', 'wash');
     s += lab(10, 150, 'left out:', 'seal') + lab(10, 164, 'no trace', 'seal');
-    s += box(300, 34, 100, 50, 'A ballot', 'encrypted') + arrow(400, 59, 440, 59) + box(440, 30, 110, 58, 'Clerks', 'they write hashes');
+    s += box(300, 34, 100, 50, 'A ballot', 'encrypted') + arrow(400, 59, 440, 59) + box(440, 30, 110, 58, 'Clerks', 'they post hashes');
     s += arrow(495, 88, 495, 132) + box(440, 132, 110, 50, 'Zcash', 'one chain', 'ink');
     s += lab(300, 150, 'each party reads', 'good') + lab(300, 164, 'the same records', 'good');
-    host.innerHTML = svg(560, 196, 'Today the validators decide what enters the vote chain. In Sumi clerks write hashes on Zcash and each party reads the same records.', s);
+    host.innerHTML = svg(560, 196, 'Today the validators decide what enters the vote chain. In Sumi clerks post hashes on Zcash and each party reads the same records.', s);
   };
   D.harvest = function (host) {
     var s = lab(10, 18, 'Today') + lab(10, 118, 'Sumi');
@@ -229,18 +229,18 @@
     s += lab(10, 244, 'nobody computes it a second time', 'seal');
     s += box(300, 30, 250, 44, 'Zcash chain', 'at the snapshot', 'wash');
     s += arrow(340, 74, 340, 104) + arrow(425, 74, 425, 104) + arrow(510, 74, 510, 104);
-    s += box(300, 104, 78, 46, 'Observer', 'computes') + box(386, 104, 78, 46, 'Clerk', 'computes') + box(472, 104, 78, 46, 'Trustee', 'computes');
+    s += box(300, 104, 78, 46, 'Any party', 'computes') + box(386, 104, 78, 46, 'Clerk', 'computes') + box(472, 104, 78, 46, 'Trustee', 'computes');
     s += arrow(340, 150, 340, 180) + arrow(425, 150, 425, 180) + arrow(510, 150, 510, 180);
     s += box(300, 180, 250, 44, 'The same root', '', 'good') + lab(300, 244, 'a different value shows a fault', 'good');
-    host.innerHTML = svg(560, 254, 'Today one party computes the set of spent notes. In Sumi each observer, clerk and trustee computes it and gets the same root.', s);
+    host.innerHTML = svg(560, 254, 'Today one party computes the set of spent notes. In Sumi each clerk, trustee or other party computes it and gets the same root.', s);
   };
   D.snapshot = function (host) {
     var s = '';
     s += box(10, 20, 150, 54, 'Round file', 'the snapshot height') + arrow(160, 47, 205, 47) + box(205, 20, 150, 54, 'Zcash chain', 'at that height', 'wash') + arrow(355, 47, 400, 47) + box(400, 20, 150, 54, 'One set', 'only one is possible', 'ink');
     s += arrow(250, 74, 125, 150) + arrow(280, 74, 280, 150) + arrow(310, 74, 435, 150);
-    s += box(60, 150, 130, 50, 'Each observer', 'computes it') + box(215, 150, 130, 50, 'Each clerk', 'computes it') + box(370, 150, 130, 50, 'Each trustee', 'computes it');
+    s += box(60, 150, 130, 50, 'Any party', 'computes it') + box(215, 150, 130, 50, 'Each clerk', 'computes it') + box(370, 150, 130, 50, 'Each trustee', 'computes it');
     s += lab(280, 226, 'honest parties always get the same two roots', 'good', 'middle');
-    host.innerHTML = svg(560, 240, 'The round file gives a height. The chain at that height gives one set. Each observer, clerk and trustee computes it.', s);
+    host.innerHTML = svg(560, 240, 'The round file gives a height. The chain at that height gives one set. Each clerk, trustee or other party computes it.', s);
   };
   D.goals = function (host) {
     var s = '';
@@ -256,37 +256,37 @@
   };
   D.wallet = function (host) {
     var s = '';
-    s += box(10, 26, 110, 54, 'Ballot made') + arrow(120, 53, 160, 53) + box(160, 26, 120, 54, 'Sent', 'one node stored it') + arrow(280, 53, 320, 53, 'good') + box(320, 26, 150, 54, 'Confirmed', 'a receipt on Zcash', 'good');
+    s += box(10, 26, 110, 54, 'Ballot made') + arrow(120, 53, 160, 53) + box(160, 26, 120, 54, 'Sent', 'one clerk stored it') + arrow(280, 53, 320, 53, 'good') + box(320, 26, 150, 54, 'Confirmed', 'a receipt on Zcash', 'good');
     s += arrow(220, 80, 220, 140, 'dash') + box(140, 140, 160, 56, 'No receipt in time', ['after one posting window', 'and the confirmations'], 'seal');
     s += arrow(300, 158, 350, 140) + arrow(300, 178, 350, 196);
-    s += box(350, 120, 200, 40, 'Send again to other nodes') + box(350, 176, 200, 40, 'Post an open entry');
-    host.innerHTML = svg(560, 228, 'A ballot is made, then sent, then confirmed by a receipt. With no receipt, the wallet sends again and can post an open entry.', s);
+    s += box(350, 120, 200, 40, 'Send again to other clerks') + box(350, 176, 200, 40, 'Post its own batch root');
+    host.innerHTML = svg(560, 228, 'A ballot is made, then sent, then confirmed by a receipt. With no receipt, the wallet sends again and can post its own batch root.', s);
   };
   D.observer = function (host) {
     var s = '';
     s += box(10, 30, 110, 54, 'A ballot', 'from any party') + arrow(120, 57, 160, 57) + box(160, 30, 110, 54, 'Check', 'both proofs') + arrow(270, 57, 310, 57, 'good') + box(310, 30, 100, 54, 'Store') + arrow(410, 57, 450, 57, 'good') + box(450, 30, 100, 54, 'Pass on', 'to each peer');
     s += arrow(215, 84, 215, 124, 'seal') + box(150, 124, 130, 40, 'Invalid: drop it', '', 'seal');
-    s += lab(300, 142, 'An observer never passes on') + lab(300, 155, 'an invalid ballot.');
-    host.innerHTML = svg(560, 176, 'An observer checks both proofs of a ballot. It stores a valid ballot and passes it on. It drops an invalid one.', s);
+    s += lab(300, 142, 'A clerk never passes on') + lab(300, 155, 'an invalid ballot.');
+    host.innerHTML = svg(560, 176, 'A clerk checks both proofs of a ballot. It stores a valid ballot and passes it on. It drops an invalid one.', s);
   };
   D.clerk = function (host) {
     var s = '';
     s += '<rect class="nofill st-ink" stroke-dasharray="5 4" x="10" y="20" width="230" height="160" rx="3"/>' + lab(22, 38, 'A clerk');
-    s += box(26, 50, 198, 56, 'An observer', 'stores, checks, passes on');
-    s += box(26, 116, 198, 50, 'A Zcash address', 'with a post-quantum signature', 'wash');
-    s += arrow(240, 78, 330, 58) + arrow(240, 128, 330, 150) + lab(262, 104, 'writes', 'ink');
-    s += box(330, 26, 220, 60, 'Batch roots', 'during the round', 'ink') + box(330, 120, 220, 60, 'One certificate', 'after the close', 'ink');
+    s += box(26, 50, 198, 56, 'The program', 'checks, stores, passes on');
+    s += box(26, 116, 198, 50, 'A Zcash key', 'a setting, not a role', 'wash');
+    s += arrow(240, 78, 330, 58) + arrow(240, 128, 330, 150) + lab(262, 104, 'posts', 'ink');
+    s += box(330, 26, 220, 60, 'Batch roots', 'during the round', 'ink') + box(330, 120, 220, 60, 'Leaf lists, receipts', 'served to anyone', 'ink');
     s += lab(10, 204, 'A clerk holds no decryption key.');
-    host.innerHTML = svg(560, 214, 'A clerk is an observer with a Zcash address. It writes batch roots during the round and one certificate after the close.', s);
+    host.innerHTML = svg(560, 214, 'A clerk with a Zcash key posts batch roots during the round and serves the leaf lists and receipts. Every clerk follows the same rules.', s);
   };
   D.trustee = function (host) {
     var s = '';
     s += box(10, 40, 140, 64, 'Before the round', 'one round key');
     s += seg(150, 72, 210, 72, 'rule ink', 'stroke-dasharray="4 3"');
-    s += box(210, 40, 140, 64, 'After the round', 'one total, one proof');
+    s += box(210, 40, 140, 64, 'After the round', ['its certificate,', 'one total, one proof']);
     s += seg(350, 72, 410, 72, 'rule ink', 'stroke-dasharray="4 3"');
     s += box(410, 40, 140, 64, 'After the result', 'it deletes the key');
-    host.innerHTML = svg(560, 152, 'A trustee makes a round key before the round, publishes one sum with a proof after the close, and then deletes the key.', s);
+    host.innerHTML = svg(560, 152, 'A trustee makes a round key before the round, posts its certificate and publishes one sum with a proof after the close, and then deletes the key.', s);
   };
   D.plugin = function (host) {
     var s = '';
@@ -328,15 +328,15 @@
   D.log = function (host) {
     var s = '';
     s += '<rect class="nofill st-ink" x="10" y="26" width="540" height="112" rx="3"/>' + lab(20, 18, 'One record = one Zcash transaction');
-    s += box(24, 42, 200, 60, 'Input', 'from the address of the clerk', 'wash');
-    s += lab(24, 124, 'Bonsai signature: only the clerk can write');
+    s += box(24, 42, 200, 60, 'Input', 'from the party that posts it', 'wash');
+    s += lab(24, 124, 'It pays record_amount to the round address.');
     s += '<rect class="nofill st-ink" x="244" y="42" width="292" height="60" rx="3"/><text class="bt" x="390" y="62" text-anchor="middle">Data output</text>';
     s += rect(254, 72, 56, 20, 'fill-w1 st-ink') + lab(282, 86, 'kind', 'ink', 'middle');
     s += rect(314, 72, 86, 20, 'fill-w1 st-ink') + lab(357, 86, 'round', 'ink', 'middle');
     s += rect(404, 72, 122, 20, 'fill-w3 st-ink') + lab(465, 86, 'payload: 32 bytes', 'ink', 'middle');
     s += lab(10, 168, 'The kinds of a record');
-    s += box(10, 178, 170, 54, 'Batch root', 'by a clerk, during the round') + box(195, 178, 170, 54, 'Certificate', 'by a clerk, after the close') + box(380, 178, 170, 54, 'Open entry', 'by any wallet', 'dash');
-    host.innerHTML = svg(560, 244, 'A record is one Zcash transaction from the address of a clerk. Its data output holds a kind, the round and a payload of 32 bytes.', s);
+    s += box(10, 178, 260, 54, 'Batch root', 'by any party, during the round') + box(290, 178, 260, 54, 'Certificate part', 'by a trustee, after the close');
+    host.innerHTML = svg(560, 244, 'A record is one Zcash transaction to the address of the round. Its data output holds a kind, the round and a payload.', s);
   };
   D.size = function (host) {
     var s = '';
@@ -358,7 +358,7 @@
     s += '<path class="nofill st-seal" stroke-dasharray="5 4" d="M60 76 C 140 10, 320 10, 395 72"/>' + lab(228, 20, 'with no relay: the node sees both', 'seal', 'middle');
     s += box(10, 78, 100, 54, 'Wallet') + arrow(110, 105, 170, 105);
     s += box(170, 78, 120, 54, 'Relay', 'a different operator') + arrow(290, 105, 340, 105);
-    s += box(340, 78, 120, 54, 'Node', 'clerk or observer') + arrow(460, 105, 500, 105);
+    s += box(340, 78, 120, 54, 'Clerk', 'the first node') + arrow(460, 105, 500, 105);
     s += box(500, 84, 50, 42, 'peers', '', 'dash');
     s += lab(230, 152, 'sees the IP address', 'ink', 'middle') + lab(230, 166, 'not the ballot', '', 'middle');
     s += lab(400, 152, 'sees the encrypted ballot', 'ink', 'middle') + lab(400, 166, 'not the IP address', '', 'middle');
@@ -652,51 +652,51 @@
 
   /* ---------------------------------------------------------- certificate bitmap */
   D.certificate = function (host) {
-    var names = ['honest', 'hides a ballot', 'no certificate'];
+    var names = ['honest', 'dishonest', 'absent'];
     var st = [0, 0, 0, 0, 1];
-    host.innerHTML = '<div class="ctl"><button type="button" class="btn" data-act="reset">Reset</button><span class="ctl-l">Select a clerk to change it.</span></div><div data-draw></div><div class="readout" aria-live="polite"></div>';
+    var held = [1, 1, 1, 1, 0];
+    host.innerHTML = '<div class="ctl"><button type="button" class="btn" data-act="reset">Reset</button><span class="ctl-l">Select a trustee to change it.</span></div><div data-draw></div><div class="readout" aria-live="polite"></div>';
     function draw() {
       var s = '', i, j, counts = [0, 0, 0, 0, 0];
-      var bits = st.map(function (a, ii) {
-        return st.map(function (b, jj) {
+      var bits = st.map(function (a) {
+        return held.map(function (h) {
           if (a === 2) return null;
-          if (a === 0) return b === 1 ? 0 : 1;
-          return b === 1 ? 1 : 0;
+          if (a === 0) return h;
+          return 1;
         });
       });
       for (j = 0; j < 5; j++) for (i = 0; i < 5; i++) if (bits[i][j] === 1) counts[j]++;
-      s += lab(14, 30, 'Certificate of') + lab(388, 16, 'One bit for each log', '', 'middle');
+      s += lab(14, 30, 'Certificate of') + lab(388, 16, 'One bit for each batch root', '', 'middle');
       for (j = 0; j < 5; j++) {
         var cxx = 268 + j * 60, ok = counts[j] >= 3;
         s += rect(cxx - 26, 22, 52, 296, ok ? 'fill-w1' : 'fill-paper', 'style="stroke:none"');
-        s += lab(cxx, 38, 'list ' + (j + 1), 'ink', 'middle');
+        s += lab(cxx, 38, 'root ' + (j + 1), 'ink', 'middle');
       }
       for (i = 0; i < 5; i++) {
         var y = 50 + i * 40;
-        s += box(14, y, 206, 32, '', '', st[i] === 1 ? 'seal dash' : (st[i] === 2 ? 'dash' : ''), pick(i, 'Clerk ' + (i + 1) + ', ' + names[st[i]] + '. Select to change it.'));
-        s += '<text class="bt" x="26" y="' + (y + 20.5) + '" style="pointer-events:none">Clerk ' + (i + 1) + '</text>' + lab(210, y + 20, names[st[i]], st[i] === 1 ? 'seal' : '', 'end', 'style="pointer-events:none"');
+        s += box(14, y, 206, 32, '', '', st[i] === 1 ? 'seal dash' : (st[i] === 2 ? 'dash' : ''), pick(i, 'Trustee ' + (i + 1) + ', ' + names[st[i]] + '. Select to change it.'));
+        s += '<text class="bt" x="26" y="' + (y + 20.5) + '" style="pointer-events:none">Trustee ' + (i + 1) + '</text>' + lab(210, y + 20, names[st[i]], st[i] === 1 ? 'seal' : '', 'end', 'style="pointer-events:none"');
         for (j = 0; j < 5; j++) {
           var b = bits[i][j];
           s += '<text class="bit' + (b === 1 ? '' : ' zero') + '" x="' + (268 + j * 60) + '" y="' + (y + 21) + '" text-anchor="middle">' + (b === null ? '·' : b) + '</text>';
         }
       }
       s += seg(14, 256, 550, 256, 'rule ink');
-      s += lab(14, 278, 'bits for each list') + lab(14, 304, 'majority: 3 of 5');
+      s += lab(14, 278, 'bits for each root') + lab(14, 304, 'a root counts with 3');
       for (j = 0; j < 5; j++) {
         var good = counts[j] >= 3;
         s += lab(268 + j * 60, 278, counts[j] + ' of 5', 'ink', 'middle');
-        s += lab(268 + j * 60, 304, good ? 'counts' : 'dropped', good ? 'good' : 'seal', 'middle');
+        s += lab(268 + j * 60, 304, good ? 'counts' : 'no count', good ? 'good' : 'seal', 'middle');
       }
-      host.querySelector('[data-draw]').innerHTML = svg(560, 322, 'A table of bits. Each row is the certificate of one clerk. Each column is the list of one clerk. A list is certified if 3 of 5 clerks set its bit.', s);
-      var honest = st.filter(function (a) { return a === 0; }).length;
-      var hides = st.filter(function (a) { return a === 1; }).length;
+      host.querySelector('[data-draw]').innerHTML = svg(560, 322, 'A table of bits. Each row is the certificate of one trustee. Each column is one batch root. A root counts if 3 of 5 trustees set its bit. The ballots of root 5 are hidden.', s);
+      var bad = st.filter(function (a) { return a === 1; }).length, absent = st.filter(function (a) { return a === 2; }).length;
       var msg;
-      if (honest >= 3) {
-        msg = 'The honest clerks are a majority. Each list of an honest clerk is certified.' + (hides ? ' Each list with a hidden ballot is dropped, and its honest ballots count through the honest lists.' : '');
-      } else if (hides >= 3) {
-        msg = 'The dishonest clerks are a majority. They certify their own lists and drop the honest lists. A receipt or an open entry makes this visible. Nobody can force them to count a ballot.';
+      if (bad >= 3) {
+        msg = 'Three or more trustees are dishonest. They can make root 5 count, although no honest trustee holds its ballots. Then nobody can fetch them, and the round has no result.';
+      } else if (bad + absent <= 2) {
+        msg = 'At most two trustees are dishonest or absent. Each root whose ballots the clerks hold counts, and root 5, whose ballots are hidden, does not count.';
       } else {
-        msg = 'No majority sets the bits of any list. No list is certified, so the final list has no ballot and the count stops. Absent or dishonest clerks can do this.';
+        msg = 'Too many trustees are absent. Some roots get fewer than three bits, so they do not count.';
       }
       host.querySelector('.readout').innerHTML = '<p>' + msg + '</p><p>Each party reads these bits from Zcash. So each party gets the same answer.</p>';
     }
@@ -708,22 +708,22 @@
   /* ---------------------------------------------------------- final list */
   D.finalList = function (host) {
     var hide = true;
-    host.innerHTML = '<div class="ctl">' + chips([['1', 'Clerk 5 hides X'], ['0', 'Clerk 5 shows X to all']], '1') + '</div><div data-draw></div><div class="readout" aria-live="polite"></div>';
+    host.innerHTML = '<div class="ctl">' + chips([['1', 'The poster of root 5 hides X'], ['0', 'It gives X to the clerks']], '1') + '</div><div data-draw></div><div class="readout" aria-live="polite"></div>';
     function cell(x, y, t, cls) { return box(x, y, 44, 32, t, '', cls); }
     function draw() {
       var s = '';
-      s += '<rect class="nofill ' + (hide ? 'st-seal' : 'st-ink') + '" ' + (hide ? 'stroke-dasharray="5 4"' : '') + ' x="10" y="24" width="260" height="76" rx="3"/>' + lab(20, 42, 'List of clerk 5');
+      s += '<rect class="nofill ' + (hide ? 'st-seal' : 'st-ink') + '" ' + (hide ? 'stroke-dasharray="5 4"' : '') + ' x="10" y="24" width="260" height="76" rx="3"/>' + lab(20, 42, 'Batch root 5');
       s += cell(20, 54, 'A') + cell(72, 54, 'B') + cell(124, 54, 'X', hide ? 'seal dash' : '');
-      s += lab(178, 74, hide ? 'X is hidden' : 'X is served', hide ? 'seal' : 'good');
-      s += '<rect class="nofill st-ink" x="10" y="134" width="260" height="76" rx="3"/>' + lab(20, 152, 'Lists of clerks 1 to 4');
-      s += cell(20, 164, 'A') + cell(72, 164, 'B') + lab(130, 184, 'each one certified', 'good');
+      s += lab(178, 74, hide ? 'its ballots are hidden' : 'X is served', hide ? 'seal' : 'good');
+      s += '<rect class="nofill st-ink" x="10" y="134" width="260" height="76" rx="3"/>' + lab(20, 152, 'Batch roots 1 to 4');
+      s += cell(20, 164, 'A') + cell(72, 164, 'B') + lab(130, 184, 'each one counts', 'good');
       s += arrow(270, 62, 340, 100, hide ? 'seal dash' : 'good') + arrow(270, 172, 340, 134, 'good');
-      s += lab(282, 56, hide ? 'dropped' : 'certified', hide ? 'seal' : 'good');
+      s += lab(282, 56, hide ? 'no count' : 'counts', hide ? 'seal' : 'good');
       s += box(340, 84, 210, 66, 'Final list', hide ? 'A and B count' : 'A, B and X count', 'ink');
-      host.querySelector('[data-draw]').innerHTML = svg(560, 224, 'The list of clerk 5 holds the ballots A, B and X. The lists of clerks 1 to 4 hold A and B. The final list takes the ballots of the certified lists.', s);
+      host.querySelector('[data-draw]').innerHTML = svg(560, 224, 'Batch root 5 covers the ballots A, B and X. Batch roots 1 to 4 cover A and B. The final list takes the ballots of the batch roots that count.', s);
       host.querySelector('.readout').innerHTML = hide
-        ? '<p>No honest clerk holds X, so no honest clerk sets the bit of list 5. The whole list is dropped. A and B still count, because the honest lists hold them.</p>'
-        : '<p>Each honest clerk holds every ballot of list 5 and sets its bit. List 5 is certified, and X counts too.</p>';
+        ? '<p>No honest trustee can fetch X, so too few trustees set the bit of root 5, and it does not count. A and B still count, because other batch roots cover them.</p>'
+        : '<p>The honest trustees fetch every ballot of root 5 and set its bit. Root 5 counts, and X counts too.</p>';
     }
     onChip(host, function (v) {
       hide = v === '1';
@@ -736,37 +736,37 @@
 
   /* ---------------------------------------------------------- closing root attack */
   D.closingRoot = function (host) {
-    host.innerHTML = '<div class="ctl"><label for="crK">Honest clerks that get X in time</label><input type="range" id="crK" min="0" max="4" value="2" step="1"><output for="crK"></output></div><div data-draw></div><div class="readout" aria-live="polite"></div>';
+    host.innerHTML = '<div class="ctl"><label for="crK">Honest trustees that get X in time</label><input type="range" id="crK" min="0" max="4" value="2" step="1"><output for="crK"></output></div><div data-draw></div><div class="readout" aria-live="polite"></div>';
     var inp = host.querySelector('input');
     function draw() {
       var k = +inp.value, s = '', i;
       host.querySelector('output').textContent = k + ' of 4';
-      s += lab(10, 16, 'Before: a root of the full list') + lab(300, 16, 'Now: one bit for each log');
+      s += lab(10, 16, 'A root of the full list') + lab(300, 16, 'One bit for each batch root');
       for (i = 0; i < 4; i++) {
         var has = i < k, y = 26 + i * 42;
-        s += '<g class="b"><rect x="10" y="' + y + '" width="262" height="34" rx="3"/><text class="bt" x="20" y="' + (y + 21.5) + '">Clerk ' + (i + 1) + '</text></g>';
+        s += '<g class="b"><rect x="10" y="' + y + '" width="262" height="34" rx="3"/><text class="bt" x="20" y="' + (y + 21.5) + '">Trustee ' + (i + 1) + '</text></g>';
         s += lab(100, y + 21, has ? 'A B C X' : 'A B C', 'ink') + lab(262, y + 21, has ? 'root 9e41' : 'root c07a', has ? 'seal' : 'ink', 'end');
       }
-      s += '<g class="b seal dash"><rect x="10" y="194" width="262" height="34" rx="3"/><text class="bt" x="20" y="215.5">Clerk 5</text></g>' + lab(262, 215, 'dishonest: it shows X late', 'seal', 'end');
+      s += '<g class="b seal dash"><rect x="10" y="194" width="262" height="34" rx="3"/><text class="bt" x="20" y="215.5">Trustee 5</text></g>' + lab(262, 215, 'dishonest: it shows X late', 'seal', 'end');
       var withX = k, without = 4 - k, left, leftOk = true;
-      if (withX >= 3) left = 'Root 9e41 has ' + withX + ' of 5: a majority.';
-      else if (without >= 3) left = 'Root c07a has ' + without + ' of 5: a majority.';
-      else { left = '2 against 2: no root has a majority.'; leftOk = false; }
+      if (withX >= 3) left = 'Root 9e41 has ' + withX + ' of 5: enough votes.';
+      else if (without >= 3) left = 'Root c07a has ' + without + ' of 5: enough votes.';
+      else { left = '2 against 2: no root has enough votes.'; leftOk = false; }
       s += lab(10, 252, left, leftOk ? 'ink' : 'seal');
       // right: bits
-      s += box(300, 26, 250, 50, 'List of clerk 5', 'fixed on Zcash, it holds X', 'wash');
+      s += box(300, 26, 250, 50, 'Batch root 5', 'fixed on Zcash, it covers X', 'wash');
       for (i = 0; i < 5; i++) {
         var bit = i === 4 ? 1 : (i < k ? 1 : 0), x = 304 + i * 50;
         s += rect(x, 100, 42, 42, bit ? 'fill-w2 st-ink' : 'fill-paper st-ink');
-        s += '<text class="bit' + (bit ? '' : ' zero') + '" x="' + (x + 21) + '" y="126" text-anchor="middle">' + bit + '</text>' + lab(x + 21, 158, 'clerk ' + (i + 1), '', 'middle');
+        s += '<text class="bit' + (bit ? '' : ' zero') + '" x="' + (x + 21) + '" y="126" text-anchor="middle">' + bit + '</text>' + lab(x + 21, 158, 'trustee ' + (i + 1), '', 'middle');
       }
       var bitsN = k + 1, cert = bitsN >= 3;
       s += lab(300, 190, bitsN + ' of 5 bits on Zcash', 'ink');
-      s += lab(300, 208, cert ? 'list 5 counts for every party' : 'list 5 counts for no party', cert ? 'good' : 'seal');
+      s += lab(300, 208, cert ? 'root 5 counts for every party' : 'root 5 counts for no party', cert ? 'good' : 'seal');
       s += lab(300, 252, 'Each party reads the same bits.', 'ink');
-      host.querySelector('[data-draw]').innerHTML = svg(560, 262, 'Left: four honest clerks each post the root of a full list, and the lists differ. Right: each clerk sets one bit for the list of clerk 5.', s);
-      var a = leftOk ? 'With roots of full lists, the honest clerks still reach a majority in this case.' : 'With roots of full lists, the honest clerks split, and no root wins. A second round of roots can be split in the same way.';
-      var b = cert ? 'With bits, list 5 is certified for every party. X counts, and the clerks that set the bit serve it.' : 'With bits, list 5 is dropped for every party. A, B and C still count through the honest lists.';
+      host.querySelector('[data-draw]').innerHTML = svg(560, 262, 'Left: four honest trustees each post the root of a full list, and the lists differ. Right: each trustee sets one bit for batch root 5.', s);
+      var a = leftOk ? 'With roots of full lists, the honest trustees still agree in this case.' : 'With roots of full lists, the honest trustees split, and no root wins. A second round of roots can be split in the same way.';
+      var b = cert ? 'With bits, root 5 counts for every party, and X counts.' : 'With bits, root 5 does not count for any party. A, B and C still count under other roots.';
       host.querySelector('.readout').innerHTML = '<p>' + a + '</p><p>' + b + '</p>';
     }
     inp.addEventListener('input', draw);
