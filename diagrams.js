@@ -283,10 +283,10 @@
     var s = '';
     s += box(10, 40, 140, 64, 'Before the round', 'one round key');
     s += seg(150, 72, 210, 72, 'rule ink', 'stroke-dasharray="4 3"');
-    s += box(210, 40, 140, 64, 'After the round', ['its certificate,', 'one total, one proof']);
+    s += box(210, 40, 140, 64, 'During the round', 'receives the ballots');
     s += seg(350, 72, 410, 72, 'rule ink', 'stroke-dasharray="4 3"');
-    s += box(410, 40, 140, 64, 'After the result', 'it deletes the key');
-    host.innerHTML = svg(560, 152, 'A trustee makes a round key before the round, posts its certificate and publishes one sum with a proof after the close, and then deletes the key.', s);
+    s += box(410, 40, 140, 64, 'After the round', ['its certificate,', 'one total, one proof']);
+    host.innerHTML = svg(560, 152, 'A trustee makes a round key before the round, receives the ballots during the round, and posts its certificate and one sum with a proof after the close.', s);
   };
   D.plugin = function (host) {
     var s = '';
@@ -355,15 +355,15 @@
   };
   D.ipPrivacy = function (host) {
     var s = '';
-    s += '<path class="nofill st-seal" stroke-dasharray="5 4" d="M60 76 C 140 10, 320 10, 395 72"/>' + lab(228, 20, 'with no relay: the node sees both', 'seal', 'middle');
+    s += lab(228, 40, 'neither party sees both', 'good', 'middle');
     s += box(10, 78, 100, 54, 'Wallet') + arrow(110, 105, 170, 105);
     s += box(170, 78, 120, 54, 'Relay', 'a different operator') + arrow(290, 105, 340, 105);
-    s += box(340, 78, 120, 54, 'Clerk', 'the first node') + arrow(460, 105, 500, 105);
+    s += box(340, 78, 120, 54, 'First clerk', 'the first node') + arrow(460, 105, 500, 105);
     s += box(500, 84, 50, 42, 'peers', '', 'dash');
     s += lab(230, 152, 'sees the IP address', 'ink', 'middle') + lab(230, 166, 'not the ballot', '', 'middle');
     s += lab(400, 152, 'sees the encrypted ballot', 'ink', 'middle') + lab(400, 166, 'not the IP address', '', 'middle');
     s += lab(525, 152, 'see the', '', 'middle') + lab(525, 166, 'ballot only', '', 'middle');
-    host.innerHTML = svg(560, 180, 'With a relay, the relay sees the IP address and the node sees the encrypted ballot. With no relay, the node sees both.', s);
+    host.innerHTML = svg(560, 180, 'The relay sees the IP address and the first clerk sees the encrypted ballot. Neither sees both.', s);
   };
   D.leafList = function (host) {
     var s = '';
