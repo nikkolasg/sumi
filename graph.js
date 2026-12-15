@@ -555,8 +555,8 @@
       { fig: 'gossip', cap: 'One ballot moves from a wallet to two nodes, message by message.' },
       { h: 'What the network prevents' },
       { ul: [
-        'One node cannot block a ballot, because a wallet sends it to two nodes with different operators, and every node passes a valid ballot on.',
-        'A peer cannot flood a node with faults. The node gives the peer points for each fault, and at 100 points it bans that address for 24 hours.'
+        'One clerk cannot block a ballot. A wallet sends it to two or more clerks with different operators, and every node passes a valid ballot on.',
+        'A peer cannot flood a node. A node accepts a limited number of messages from one connection in a given time. It closes a connection that breaks a rule of the protocol.'
       ] },
       { h: 'The rules of a node' },
       { ul: [

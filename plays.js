@@ -263,7 +263,7 @@
     // The flow: the wallet to the nodes, between the nodes, the clerks to Zcash, the trustees fetch, the trustees to the result.
     s += K('net', 2, [34, 76, 118].map(function (y) { return arrow(116, 121, 158, y, 'soft'); }).join('') + seg(245, 134, 245, 150, 'rule ink', 'stroke-dasharray="3 3"'));
     s += K('zc', 3, seg(330, 166, 372, 166, 'rule ink') + arrow(372, 166, 372, 230, 'soft'));
-    s += K('tr', 4, [30, 76, 122].map(function (y) { return arrow(352, y, 460, y, 'soft'); }).join('') + lab(390, 150, 'ballots from clerks', '', 'start'));
+    s += K('tr', 4, [30, 76, 122].map(function (y) { return arrow(460, y, 352, y, 'soft'); }).join('') + lab(370, 150, 'trustees connect to clerks', '', 'start'));
     s += K('res', 5, arrow(520, 140, 520, 188, 'soft'));
     var T = {
       b0: { k: 'ballot', x: 124, y: 108 },
@@ -557,7 +557,7 @@
     s += K('gap', 2, check(284, 91, 2, true) + check(284, 179, 2, true) + lab(304, 95, 'no channel', 'seal') + lab(304, 183, 'no channel', 'seal'));
     s += K('net', 3, '<rect class="zone" x="8" y="14" width="168" height="242" rx="6"/>' + lab(92, 32, 'clerks', 'ink', 'middle') +
       [56, 120, 184].map(function (y) { return box(26, y, 132, 40, 'Clerk', '', 'dash'); }).join('') +
-      Y.map(function (y, i) { return arrow(160, [76, 140, 204][i], 220, y + 23, 'soft'); }).join('') + lab(194, 104, 'receive', '', 'middle'));
+      Y.map(function (y, i) { return arrow(220, y + 23, 160, [76, 140, 204][i], 'soft'); }).join('') + lab(194, 104, 'connects', '', 'middle'));
     s += K('dom', 4, Y.map(function (y, i) { return box(384, y, 120, 46, 'Own domain', 'total and proof') + arrow(346, y + 23, 382, y + 23, 'soft'); }).join(''));
     s += K('any', 5, box(526, 112, 66, 46, 'Anyone', 'the result', 'ink') + Y.map(function (y) { return arrow(524, 135, 506, y + 23, 'soft'); }).join(''));
     player(host, {
@@ -968,7 +968,7 @@
   D.trusteeStepsPlay = function (host) {
     var s = '';
     s += K('zc', 1, box(14, 14, 160, 44, 'Zcash', 'the batch roots') + arrow(174, 36, 240, 98, 'soft') + box(220, 100, 150, 56, 'Trustee', 'its own program'));
-    s += K('ob', 2, box(14, 110, 140, 36, 'Clerk', '') + box(14, 164, 140, 36, 'Clerk', '') + arrow(154, 128, 218, 120, 'soft') + arrow(154, 182, 218, 140, 'soft'));
+    s += K('ob', 2, box(14, 110, 140, 36, 'Clerk', '') + box(14, 164, 140, 36, 'Clerk', '') + arrow(218, 120, 156, 128, 'soft') + arrow(218, 140, 156, 182, 'soft'));
     s += K('add', 3, arrow(295, 156, 295, 182, 'soft') + box(220, 184, 150, 48, 'Encrypted total', 'added by the trustee'));
     s += K('dec', 4, arrow(370, 208, 408, 208, 'soft') + box(410, 184, 176, 48, 'Its sum', 'decrypted, with a proof', 'good'));
     s += K('pub', 5, arrow(498, 182, 498, 140, 'soft') + box(410, 84, 176, 54, 'Its domain', 'a static sum file'));
@@ -976,7 +976,7 @@
       w: 600, h: 242, label: 'After the close a trustee reads Zcash, fetches the ballots, adds them, decrypts only its sum and publishes it.', scene: s,
       steps: [
         { cap: 'After the close, the trustee reads the batch roots of the round on Zcash.', at: 300, focus: ['zc'] },
-        { cap: 'It receives each ballot from clerks, checks it, and posts its certificate on Zcash.', at: 300, focus: ['zc', 'ob'] },
+        { cap: 'It connects to clerks, receives each ballot, checks it, and posts its certificate on Zcash.', at: 300, focus: ['zc', 'ob'] },
         { cap: 'It adds the encrypted ballots itself.', at: 300, focus: ['add'] },
         { cap: 'It decrypts only that total and makes a decryption proof.', at: 300, focus: ['add', 'dec'] },
         { cap: 'It publishes the sum and the proof at its own domain.', at: 300, focus: ['dec', 'pub'] }
@@ -1048,16 +1048,18 @@
     s += K('http', 2, arrow(230, 127, 262, 127, 'soft') + box(264, 92, 136, 70, 'Clerk', ['HTTP interface', 'for wallets']));
     s += K('node', 3, '<rect class="zone" x="420" y="8" width="172" height="250" rx="6"/>' + lab(506, 26, 'node protocol', 'ink', 'middle') +
       box(434, 36, 144, 40, 'Clerk') + box(434, 86, 144, 40, 'Clerk with a key', '', 'dash') + box(434, 136, 144, 40, 'Trustee') + box(434, 186, 144, 40, 'Trustee') +
-      arrow(400, 127, 432, 56, 'soft') + arrow(400, 127, 432, 106, 'soft') + arrow(400, 127, 432, 156, 'soft'));
-    s += K('no', 4, lab(506, 246, 'they accept no connection', 'seal', 'middle'));
+      arrow(400, 127, 432, 56, 'soft'));
+    s += K('no', 4, '<rect class="zone" style="stroke:var(--shu)" x="428" y="81" width="156" height="170" rx="5"/>' +
+      arrow(432, 106, 402, 122, 'seal') + arrow(432, 156, 402, 130, 'seal') + arrow(432, 206, 402, 138, 'seal') +
+      lab(506, 243, 'they open the connection', 'seal', 'middle'));
     player(host, {
-      w: 600, h: 262, label: 'A wallet reaches the HTTP interface of a clerk through a relay. The clerk passes the ballot on in the node protocol to other clerks, a clerk with a key and the trustees.', scene: s,
+      w: 600, h: 262, label: 'A wallet reaches the HTTP interface of a clerk through a relay. The clerk passes the ballot on in the node protocol. A clerk with a key and each trustee open the connection to the clerk, and they accept no connection.', scene: s,
       tokens: { b: { k: 'ballot', x: 120, y: 112 } },
       steps: [
         { cap: 'The wallet sends its ballot through a relay, which hides its IP address.', at: 300, focus: ['w'] },
         { cap: 'The relay reaches the small HTTP interface of a clerk.', at: 300, focus: ['w', 'http'], show: ['b'], moves: [{ t: 'b', p: [[120, 112], [250, 112]] }] },
-        { cap: 'The clerk passes the ballot on in the node protocol, as if it came from a peer.', at: 300, focus: ['http', 'node'] },
-        { cap: 'A clerk with a Zcash key and the trustees open their own connections and accept none.', at: 300, focus: ['node', 'no'] }
+        { cap: 'The clerk passes the ballot on to the other clerks, as if it came from a peer.', at: 300, focus: ['http', 'node'] },
+        { cap: 'A clerk with a key and each trustee open the connection to a clerk, and they accept none.', at: 300, focus: ['http', 'node', 'no'] }
       ]
     });
   };
