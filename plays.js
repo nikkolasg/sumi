@@ -252,23 +252,22 @@
   D.frontPlay = function (host) {
     var s = '';
     s += K('wallet', 1, box(16, 96, 100, 50, 'Wallet', 'one ballot'));
-    s += K('net', 2, '<rect class="zone" x="140" y="8" width="210" height="196" rx="6"/>' +
-      [0, 1, 2].map(function (i) { return box(160, 18 + i * 42, 170, 32, 'Clerk'); }).join('') +
-      box(160, 150, 170, 32, 'Clerk with a key', '', 'dash'));
+    s += K('net', 2, '<rect class="zone" x="140" y="6" width="210" height="190" rx="6"/>' +
+      [0, 1, 2, 3, 4].map(function (i) { return box(160, 14 + i * 36, 170, 30, i > 2 ? 'Clerk with a key' : 'Clerk', '', i > 2 ? 'dash' : ''); }).join(''));
     s += K('zc', 3, box(140, 232, 300, 40, 'Zcash', 'the public record of the vote'));
     // Each trustee stands alone: no frame joins them.
     s += K('tr', 4, ['1', '2', 'N'].map(function (k, i) { return box(462, 14 + i * 46, 116, 32, 'Trustee ' + k); }).join(''));
     s += K('res', 5, box(465, 190, 110, 40, 'Result', '', 'ink'));
     s += K('ver', 6, check(478, 254, 6, false) + lab(494, 259, 'anyone verifies it', 'good'));
     // The flow: the wallet to the nodes, between the nodes, the clerks to Zcash, the trustees fetch, the trustees to the result.
-    s += K('net', 2, [34, 76, 118].map(function (y) { return arrow(116, 121, 158, y, 'soft'); }).join('') + seg(245, 134, 245, 150, 'rule ink', 'stroke-dasharray="3 3"'));
-    s += K('zc', 3, seg(330, 166, 372, 166, 'rule ink') + arrow(372, 166, 372, 230, 'soft'));
-    s += K('tr', 4, [30, 76, 122].map(function (y) { return arrow(460, y, 352, y, 'soft'); }).join('') + lab(370, 150, 'trustees connect to clerks', '', 'start'));
+    s += K('net', 2, [29, 65, 101].map(function (y) { return arrow(116, 121, 158, y, 'soft'); }).join(''));
+    s += K('zc', 3, seg(330, 137, 372, 137, 'rule ink') + seg(330, 173, 372, 173, 'rule ink') + arrow(372, 137, 372, 230, 'soft'));
+    s += K('tr', 4, [30, 76, 122].map(function (y, i) { return arrow(460, y, 332, [29, 65, 101][i], 'soft'); }).join('') + lab(384, 158, 'each trustee connects', '', 'start'));
     s += K('res', 5, arrow(520, 140, 520, 188, 'soft'));
     var T = {
       b0: { k: 'ballot', x: 124, y: 108 },
-      b1: { k: 'ballot', x: 124, y: 108 }, b2: { k: 'ballot', x: 124, y: 132 }, b3: { k: 'ballot', x: 150, y: 34 }, b4: { k: 'ballot', x: 150, y: 118 },
-      r0: { k: 'root', x: 342, y: 166 }, r1: { k: 'root', x: 342, y: 166 }, r2: { k: 'root', x: 342, y: 166 },
+      b1: { k: 'ballot', x: 124, y: 108 }, b2: { k: 'ballot', x: 124, y: 132 }, b3: { k: 'ballot', x: 150, y: 29 }, b4: { k: 'ballot', x: 150, y: 101 }, b5: { k: 'ballot', x: 150, y: 101 },
+      r0: { k: 'root', x: 342, y: 137 }, r1: { k: 'root', x: 342, y: 173 }, r2: { k: 'root', x: 342, y: 137 },
       s0: { k: 'sum', x: 392, y: 30 }, s1: { k: 'sum', x: 392, y: 76 }, s2: { k: 'sum', x: 392, y: 122 },
       t0: { k: 'sum', x: 520, y: 148 }
     };
@@ -278,9 +277,9 @@
       steps: [
         { cap: 'A wallet makes one encrypted ballot, which itself proves the right to vote.', at: 120, focus: ['wallet'], show: ['b0'] },
         { cap: 'The wallet sends it to several clerks, so no single party can keep it out.', at: 245, focus: ['wallet', 'net'], hide: ['b0'],
-          moves: [{ t: 'b1', p: [[124, 108], [150, 34]] }, { t: 'b2', p: [[124, 132], [150, 118]] }, { t: 'b3', p: [[150, 34], [150, 76]], d: 300 }, { t: 'b4', p: [[150, 118], [150, 166]], d: 300 }] },
-        { cap: 'A clerk with a Zcash key gets the ballots from other clerks and posts a 32-byte hash of each batch.', at: 290, focus: ['net', 'zc'],
-          moves: [{ t: 'r0', p: [[342, 166], [380, 166], [380, 220]] }, { t: 'r1', p: [[342, 166], [400, 166], [400, 220]], d: 60 }, { t: 'r2', p: [[342, 166], [420, 166], [420, 220]], d: 120 }] },
+          moves: [{ t: 'b1', p: [[124, 108], [150, 29]] }, { t: 'b2', p: [[124, 132], [150, 101]] }, { t: 'b3', p: [[150, 29], [150, 65]], d: 300 }, { t: 'b4', p: [[150, 101], [150, 137]], d: 300 }, { t: 'b5', p: [[150, 101], [150, 173]], d: 360 }] },
+        { cap: 'Clerks with a Zcash key get the ballots from other clerks and post a 32-byte hash of each batch.', at: 290, focus: ['net', 'zc'],
+          moves: [{ t: 'r0', p: [[342, 137], [380, 137], [380, 220]] }, { t: 'r1', p: [[342, 173], [400, 173], [400, 220]], d: 60 }, { t: 'r2', p: [[342, 137], [420, 137], [420, 220]], d: 120 }] },
         { cap: 'Each trustee decrypts only its total, a share of the sum over all ballots, and never a single vote.', at: 470, focus: ['tr', 'zc'], hide: ['r0', 'r1', 'r2'],
           moves: [{ t: 's0', p: [[392, 30], [452, 30]] }, { t: 's1', p: [[392, 76], [452, 76]], d: 60 }, { t: 's2', p: [[392, 122], [452, 122]], d: 120 }] },
         { cap: 'Anyone combines the published totals of the trustees into the result.', at: 470, focus: ['tr', 'res'], moves: [{ t: 't0', p: [[520, 148], [520, 180]] }] },
@@ -447,23 +446,23 @@
     var s = '';
     s += K('wallet', 1, box(16, 120, 100, 50, 'Wallet'));
     s += K('net', 1, '<rect class="zone" x="140" y="10" width="240" height="252" rx="6"/>' +
-      [0, 1, 2, 3, 4].map(function (i) { return box(190, 24 + i * 47, 150, 36, i === 4 ? 'Clerk with a key' : 'Clerk', '', i === 4 ? 'dash' : ''); }).join(''));
+      [0, 1, 2, 3, 4].map(function (i) { return box(190, 24 + i * 47, 150, 36, i > 2 ? 'Clerk with a key' : 'Clerk', '', i > 2 ? 'dash' : ''); }).join(''));
     s += K('zc', 1, box(430, 20, 150, 86, 'Zcash'));
     s += K('tr', 1, '<rect class="zone" x="430" y="128" width="150" height="134" rx="6"/>' + ['1', '2', 'N'].map(function (k, i) { return box(446, 140 + i * 40, 118, 30, 'Trustee ' + k); }).join(''));
     var T = {
-      b1: { k: 'ballot', x: 124, y: 140 }, b2: { k: 'ballot', x: 124, y: 150 }, b3: { k: 'ballot', x: 172, y: 43 }, b4: { k: 'ballot', x: 172, y: 193 }, b5: { k: 'ballot', x: 172, y: 193 },
-      r1: { k: 'root', x: 352, y: 230 }, r2: { k: 'root', x: 352, y: 230 }, r3: { k: 'root', x: 352, y: 230 },
-      f1: { k: 'ballot', x: 360, y: 236 }, f2: { k: 'ballot', x: 360, y: 236 }, f3: { k: 'ballot', x: 360, y: 236 }
+      b1: { k: 'ballot', x: 124, y: 140 }, b2: { k: 'ballot', x: 124, y: 150 }, b3: { k: 'ballot', x: 172, y: 43 }, b4: { k: 'ballot', x: 172, y: 143 }, b5: { k: 'ballot', x: 172, y: 143 },
+      r1: { k: 'root', x: 352, y: 230 }, r2: { k: 'root', x: 352, y: 183 },
+      f1: { k: 'ballot', x: 352, y: 42 }, f2: { k: 'ballot', x: 352, y: 89 }, f3: { k: 'ballot', x: 352, y: 136 }
     };
     player(host, {
-      w: 600, h: 270, label: 'All the parties together: a ballot goes from the wallet to the clerks; a clerk posts a batch root on Zcash; the trustees fetch the ballots.',
+      w: 600, h: 270, label: 'All the parties together: a ballot goes from the wallet to the clerks. Two clerks with a Zcash key each post a batch root on Zcash. The trustees connect to clerks and get the ballots.',
       scene: s, tokens: T,
       steps: [
         { cap: 'No party both receives ballots from voters and holds a decryption key.', at: 300 },
-        { cap: 'The wallet sends the ballot to two or more clerks, so one clerk cannot stop it.', at: 200, focus: ['wallet', 'net'], moves: [{ t: 'b1', p: [[124, 140], [172, 43]] }, { t: 'b2', p: [[124, 150], [172, 193]], d: 75 }] },
-        { cap: 'The honest clerks pass the ballot on, so many clerks store a copy.', at: 260, focus: ['net'], moves: [{ t: 'b3', p: [[172, 43], [172, 93]] }, { t: 'b4', p: [[172, 193], [172, 143]] }, { t: 'b5', p: [[172, 193], [172, 237]] }] },
-        { cap: 'A clerk with a Zcash key gets the ballot from other clerks and posts a batch root.', at: 420, focus: ['net', 'zc'], moves: [{ t: 'r1', p: [[352, 230], [400, 230], [400, 40], [416, 40]] }] },
-        { cap: 'The clerks pass the ballots on to the trustees, which no wallet can reach.', at: 420, focus: ['net', 'tr'], moves: [{ t: 'f1', p: [[360, 236], [404, 236], [404, 155], [432, 155]] }, { t: 'f2', p: [[360, 236], [404, 236], [404, 195], [432, 195]], d: 75 }, { t: 'f3', p: [[360, 236], [432, 235]], d: 150 }] }
+        { cap: 'The wallet sends the ballot to two or more clerks, so one clerk cannot stop it.', at: 200, focus: ['wallet', 'net'], moves: [{ t: 'b1', p: [[124, 140], [172, 43]] }, { t: 'b2', p: [[124, 150], [172, 143]], d: 75 }] },
+        { cap: 'The honest clerks pass the ballot on, so many clerks store a copy.', at: 260, focus: ['net'], moves: [{ t: 'b3', p: [[172, 43], [172, 93]] }, { t: 'b4', p: [[172, 143], [172, 193]] }, { t: 'b5', p: [[172, 143], [172, 237]] }] },
+        { cap: 'Two clerks with a Zcash key get the ballot from other clerks, and each posts a batch root.', at: 420, focus: ['net', 'zc'], moves: [{ t: 'r1', p: [[352, 230], [400, 230], [400, 40], [416, 40]] }, { t: 'r2', p: [[352, 183], [388, 183], [388, 70], [416, 70]], d: 120 }] },
+        { cap: 'The trustees connect to clerks and get the ballots. No wallet can reach a trustee.', at: 420, focus: ['net', 'tr'], moves: [{ t: 'f1', p: [[352, 42], [410, 42], [410, 155], [432, 155]] }, { t: 'f2', p: [[352, 89], [404, 89], [404, 195], [432, 195]], d: 75 }, { t: 'f3', p: [[352, 136], [396, 136], [396, 235], [432, 235]], d: 150 }] }
       ]
     });
   };
