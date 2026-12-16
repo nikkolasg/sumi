@@ -220,12 +220,22 @@
     return '<p class="opening">This builds on ' + (l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]) + '.</p>';
   }
 
+  /* ---------- a checklist: each line opens to its reason. One line is open at a time. ---------- */
+  function checklist(items) {
+    return '<div class="checks">' + items.map(function (c) {
+      return '<details class="ck' + (c.no ? ' ck-no' : '') + '" name="checks"><summary>' +
+        '<svg class="ck-m" viewBox="0 0 20 20" aria-hidden="true">' + (c.no ? '<path d="M5 10h10"/>' : '<path d="M4 10.5l4 4 8-9"/>') + '</svg>' +
+        '<span class="ck-n">' + esc(c.n) + '</span><span class="ck-k">' + esc(c.k) + '</span></summary>' +
+        '<div class="ck-b"><p>' + md(c.how, true) + '</p>' + (c.un ? '<p class="ck-u"><b>It fails if:</b> ' + md(c.un, true) + '</p>' : '') + '</div></details>';
+    }).join('') + '</div>';
+  }
+
   /* ---------- render one screen ---------- */
   function render(sc, dir) {
     cur = sc; used = {};
     var s = sc.s, h = '';
     var hasFig = !!s.fig;
-    var cls = 'screen ' + sc.kind + (s.front ? ' front' : '') + (s.p ? ' pm' : '') + (hasFig ? ' has-fig' : '') + (s.big ? ' big' : '') + (s.table ? ' has-table' : '') + (!hasFig && !s.big && !s.table ? ' text' : '') + (dir ? ' in-' + dir : '');
+    var cls = 'screen ' + sc.kind + (s.front ? ' front' : '') + (s.p ? ' pm' : '') + (hasFig ? ' has-fig' : '') + (s.big ? ' big' : '') + (s.table ? ' has-table' : '') + (s.checks ? ' has-checks' : '') + (!hasFig && !s.big && !s.table && !s.checks ? ' text' : '') + (dir ? ' in-' + dir : '');
     h += '<section class="' + cls + '" aria-labelledby="title">';
     h += '<div class="scr-t">';
     // The kicker names the subject on every screen of the concept.
@@ -241,6 +251,7 @@
       h += (s.x || []).map(function (x, i) { return '<p class="' + (s.big ? 'stmt' : 'lead') + (i ? ' sub' : '') + '">' + md(x, true) + '</p>'; }).join('');
       if (s.olist) h += '<ol class="wk-list">' + s.olist.map(function (x, i) { return '<li data-n="' + (i + 1) + '"><span class="wk-n">' + (i + 1) + '</span>' + md(x, true) + '</li>'; }).join('') + '</ol>';
       if (s.list) h += '<ul class="' + (s.big ? 'stmt-list' : 'perks') + '">' + s.list.map(function (x) { return '<li>' + md(x, true) + '</li>'; }).join('') + '</ul>';
+      if (s.checks) h += checklist(s.checks);
       if (s.deeper) h += deeperLinks(s.deeper);
     } else {
       h += opening(sc);
@@ -438,7 +449,7 @@
     }
     if (menuOpen || openSec) return;
     if (t && t.closest && (t.closest('.play, .fig input, .fig button') || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return;
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !(t.closest && t.closest('a, button')))) { e.preventDefault(); next(); }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !(t.closest && t.closest('a, button, summary')))) { e.preventDefault(); next(); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
   });
   var tx = null;

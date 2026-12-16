@@ -424,3 +424,20 @@ figcaption { font-size: .88rem; line-height: 1.5; color: var(--sumi-2); margin-t
 /* A centred statement list takes no list indent, so it stays under its statement. */
 .scr-t ul.stmt-list, .sheet ul.stmt-list, ul.stmt-list { padding-left: 0; margin-left: auto; margin-right: auto; }
 .scr-t p.stmt, .scr-t .stmt { margin-left: auto; margin-right: auto; }
+
+/* ---------- a checklist of guarantees ---------- */
+.screen.has-checks .scr-t { max-width: 58rem; margin: 0 auto; width: 100%; }
+.checks { margin: 1.2rem 0 1rem; border-top: 1px solid var(--line); }
+.ck { border-bottom: 1px solid var(--line); }
+.ck summary { display: flex; align-items: center; gap: .8rem; padding: .5rem .2rem; cursor: pointer; list-style: none; line-height: 1.4; }
+.ck summary::-webkit-details-marker { display: none; }
+.ck-m { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--ok); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ck-no .ck-m { stroke: var(--sumi-3); }
+.ck-n { flex: 1; font: 500 1.12rem/1.4 var(--serif); }
+.ck-k { flex: none; font-size: .84rem; color: var(--sumi-2); }
+.ck summary:hover .ck-n, .ck[open] .ck-n { color: var(--shu); }
+.ck-b { padding: 0 .2rem .7rem calc(22px + 1rem); }
+.ck-b p { margin: 0 0 .35rem; max-width: 46rem; font-size: 1rem; line-height: 1.6; }
+.ck-u { color: var(--sumi-2); }
+.ck-u b { font-weight: 600; }
+@media (max-width: 640px) { .ck-k { display: none; } }
