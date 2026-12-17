@@ -252,6 +252,7 @@
       if (s.olist) h += '<ol class="wk-list">' + s.olist.map(function (x, i) { return '<li data-n="' + (i + 1) + '"><span class="wk-n">' + (i + 1) + '</span>' + md(x, true) + '</li>'; }).join('') + '</ol>';
       if (s.list) h += '<ul class="' + (s.big ? 'stmt-list' : 'perks') + '">' + s.list.map(function (x) { return '<li>' + md(x, true) + '</li>'; }).join('') + '</ul>';
       if (s.checks) h += checklist(s.checks);
+      if (s.cta) h += '<p class="cta"><a class="cta-b" href="' + esc(s.cta.href) + '">' + esc(s.cta.text) + '</a></p>';
       if (s.deeper) h += deeperLinks(s.deeper);
     } else {
       h += opening(sc);

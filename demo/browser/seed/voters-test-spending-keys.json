@@ -1,0 +1,25 @@
+{
+  "note": "Test data only. Never use these keys for coins that have value.",
+  "voters": [
+    {
+      "name": "Amara",
+      "spending_key": "0fe31f0c5d9787881600ce3e3b5f034f892fe804ad12f73859247a650dedac93"
+    },
+    {
+      "name": "Bruno",
+      "spending_key": "f2cb5ef699f4af0f430b66ab4e737f68a73cee96b49f7b3f17d704e1b4854b6c"
+    },
+    {
+      "name": "Chen",
+      "spending_key": "55c3de01893dca237c90a9561857ed0ec272740b7194b02b359094e2bbad8e4b"
+    },
+    {
+      "name": "Dalia",
+      "spending_key": "752002474a54b1879ae1a144de30aef917691768eab4eaa275300d24b5c8ca1f"
+    },
+    {
+      "name": "Emeka",
+      "spending_key": "bcab028ba7519a68506ccc551e0b983f59ba364d30f0b0fdc49691c336c2b068"
+    }
+  ]
+}

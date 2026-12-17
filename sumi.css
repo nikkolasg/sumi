@@ -441,3 +441,8 @@ figcaption { font-size: .88rem; line-height: 1.5; color: var(--sumi-2); margin-t
 .ck-u { color: var(--sumi-2); }
 .ck-u b { font-weight: 600; }
 @media (max-width: 640px) { .ck-k { display: none; } }
+
+/* ---------- the way to the demo ---------- */
+.cta { margin: 1.1rem 0 .4rem; }
+.cta-b { display: inline-block; background: var(--shu); color: #fff; text-decoration: none; padding: .7rem 1.5rem; border-radius: 5px; font-size: 1.05rem; }
+.cta-b:hover { filter: brightness(.94); }

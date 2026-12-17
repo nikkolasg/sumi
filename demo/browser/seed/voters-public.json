@@ -1,0 +1,91 @@
+{
+  "faucet_address": "tmNqNFBZiwuxntHQnMvw5HN4PZubcngPrih",
+  "ironwood_anchor": "94e495f6d8958ef5329030cd09b2d24582a0cc63c9c69f7787e0472fb5405532",
+  "note": "Public test data. The keys derive from a public master seed. The coins have no value.",
+  "tip_height": 164,
+  "voters": [
+    {
+      "balance_zat": 1250000000,
+      "fvk": "5ae8a2db9306de7df168e75a8a67887b79ddd6063ae24904edf33ad9de3efe39c75d5e0ba61821e12d0853fe00838e8309fdf1ac638360f3dbfd30dc08b36c0f22628db4aa42d0b0434666a2219b6d05cbd4783bc9645699c25a237d6350c62e",
+      "name": "Amara",
+      "notes": [
+        {
+          "internal": false,
+          "position": 1,
+          "spent": true,
+          "value_zat": 1250000800
+        },
+        {
+          "internal": false,
+          "position": 13,
+          "spent": false,
+          "value_zat": 1250000000
+        }
+      ]
+    },
+    {
+      "balance_zat": 4000000000,
+      "fvk": "4283844adcbee4de2a61270431bc1a2b188ebbee52d0ca94d113f5d550c7f4184598818ee9ff22aff5ac7199af1d670c8f84c01dff3bb8e46d63d7fc73675823ff55bf6b2e101a0e3588d08c2c3b72016a245e1b986a0843525223a5864dca13",
+      "name": "Bruno",
+      "notes": [
+        {
+          "internal": false,
+          "position": 3,
+          "spent": false,
+          "value_zat": 4000000000
+        }
+      ]
+    },
+    {
+      "balance_zat": 320000000,
+      "fvk": "11ba14852be4260333ce17859fa9b36312e92646aa8fff64ad76085ee3e08a3a20b85632d23ff2e1f3b52df9a1059312d5f24ec2da72862ceb6d1105c09d252e39c235da31f278c3147e29a62fd889e40879e669800ed316dcab32ceb27c6134",
+      "name": "Chen",
+      "notes": [
+        {
+          "internal": false,
+          "position": 5,
+          "spent": false,
+          "value_zat": 320000000
+        }
+      ]
+    },
+    {
+      "balance_zat": 2500000000,
+      "fvk": "bb5d4ce37d5d7239d0193982bc42d8c32b6d752c6415a54217c47995eb490631bd9ea1becfa544413911c3b0272166b8348582419f5c3b196e448e7c7d0c9c259d0f28b8fa0128af742cadd5932a0ad859cdcd5535a0ebcea113fc75796f6932",
+      "name": "Dalia",
+      "notes": [
+        {
+          "internal": false,
+          "position": 6,
+          "spent": true,
+          "value_zat": 2500000800
+        },
+        {
+          "internal": false,
+          "position": 14,
+          "spent": false,
+          "value_zat": 2500000000
+        }
+      ]
+    },
+    {
+      "balance_zat": 780000000,
+      "fvk": "1d22a80494e30583ab1c87497e9daf00f7c3ce9cec7e7e246d2258b4792b1e278147bd680779f9611cd612ddec22d293c0fd0ec7ba654dad504b8a62badf0b2b059e959b6a38f1e6954ec0b1235dcf4a2df366a4d456dfb5acba82eda270e816",
+      "name": "Emeka",
+      "notes": [
+        {
+          "internal": false,
+          "position": 9,
+          "spent": true,
+          "value_zat": 1000000000
+        },
+        {
+          "internal": true,
+          "position": 16,
+          "spent": false,
+          "value_zat": 780000000
+        }
+      ]
+    }
+  ]
+}
