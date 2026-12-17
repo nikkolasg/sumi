@@ -101,7 +101,10 @@ function parseEvent(line) {
  * `{snapshot, notes, balance, snapshot_height}`. `snapshot` is what the module gave for the height: the anchor, the nullifiers
  * and the unspent notes with their paths. It holds data that only the wallet may keep.
  */
-export async function scanVoter({ scan, fvk, chain, to, onEvent = () => {} }) {
+export async function scanVoter({ scan, fvk, chain, to, start = null, onEvent = () => {} }) {
+  // `start` is `{height, body}` for a chain that holds many coins: the scan starts after the block `height`, with the tree state
+  // `body` (the answer of `GetTreeState`). Without it the scan starts at the first block of the pool.
+  const first = start ? start.height + 1 : 1;
   let tip;
   try {
     tip = to ?? (await chainTip(chain));
@@ -110,13 +113,13 @@ export async function scanVoter({ scan, fvk, chain, to, onEvent = () => {} }) {
   }
   let scanner;
   try {
-    scanner = new scan.WasmScanner(fvk, new Uint8Array());
+    scanner = new scan.WasmScanner(fvk, start ? start.body : new Uint8Array());
   } catch {
     throw { code: 'sync_key_rejected' };
   }
   const found = new Map(); // position -> {value, height, spent_height}
   try {
-    for (let from = 1; from <= tip; from += CHUNK) {
+    for (let from = first; from <= tip; from += CHUNK) {
       const upTo = Math.min(tip, from + CHUNK - 1);
       let body;
       try {
@@ -160,25 +163,137 @@ export async function scanVoter({ scan, fvk, chain, to, onEvent = () => {} }) {
   return result;
 }
 
-/**
- * The facts of the chain that a verifier checks the round against: the anchor and the ordered nullifiers (hexadecimal) at the last
- * block whose note commitment tree has the root `anchor` (the tip when `anchor` is missing). The scan needs a viewing key; the
- * facts do not depend on it, so any key serves.
- */
-export async function chainFacts({ scan, fvk, chain, anchor }) {
-  const tip = await chainTip(chain);
-  const scanner = new scan.WasmScanner(fvk, new Uint8Array());
-  for (let from = 1; from <= tip; from += 64) {
-    const body = await chain(`${SERVICE}GetBlockRange`, blockRangeRequest(from, Math.min(tip, from + 63)));
-    try {
-      scanner.scanBlocks(body);
-    } catch {
+// ---- sending a transaction and finding it in a block ----
+
+/** The first message of an answer in gRPC-web, or `null` when the answer holds a trailer with a status other than 0. */
+function firstMessage(body) {
+  if (body.length < 5) return { status: 2, message: null };
+  let at = 0;
+  let message = null;
+  let status = 0;
+  const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
+  while (at + 5 <= body.length) {
+    const flag = body[at];
+    const len = view.getUint32(at + 1);
+    const payload = body.subarray(at + 5, at + 5 + len);
+    if (flag & 0x80) {
+      const m = /grpc-status:\s*(\d+)/.exec(new TextDecoder().decode(payload));
+      if (m) status = Number(m[1]);
+    } else if (message === null) {
+      message = payload;
+    }
+    at += 5 + len;
+  }
+  return { status, message };
+}
+
+/** Reads the varint fields of a small message: `{tag: value | bytes}`. */
+function readFields(bytes) {
+  const out = {};
+  let at = 0;
+  while (at < bytes.length) {
+    // The key of a field is a varint: a field number of 16 or more has two bytes.
+    let key = 0;
+    for (let shiftK = 0; ; shiftK += 7) {
+      const b = bytes[at++];
+      key |= (b & 0x7f) << shiftK;
+      if (b < 0x80) break;
+    }
+    const tag = key >> 3;
+    const wire = key & 7;
+    if (wire === 0) {
+      let v = 0n;
+      let shift = 0n;
+      for (;;) {
+        const b = bytes[at++];
+        v |= BigInt(b & 0x7f) << shift;
+        if (b < 0x80) break;
+        shift += 7n;
+      }
+      out[tag] = v;
+    } else if (wire === 2) {
+      let n = 0;
+      let shift = 0;
+      for (;;) {
+        const b = bytes[at++];
+        n |= (b & 0x7f) << shift;
+        if (b < 0x80) break;
+        shift += 7;
+      }
+      out[tag] = bytes.subarray(at, at + n);
+      at += n;
+    } else if (wire === 1) {
+      at += 8;
+    } else if (wire === 5) {
+      at += 4;
+    } else {
       throw { code: 'sync_chain_invalid' };
     }
   }
-  for (let h = tip; h >= 0; h--) {
-    const snapshot = JSON.parse(scanner.snapshot(h));
-    if (anchor === undefined || snapshot.anchor === anchor) return { height: h, anchor: snapshot.anchor, nullifiers: snapshot.nullifiers };
+  return out;
+}
+
+/**
+ * Sends a transaction through the chain function. The requests and the answers are read by the wallet module of the chain crate
+ * (`wallet-scan`, `send.rs`): `scan` is that module. It throws `{code: 'transaction_refused'}` when the chain refuses the
+ * transaction, and gives back nothing else, because the module checks the answer.
+ */
+export async function sendTransaction(scan, chain, bytes) {
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  let body;
+  try {
+    body = await chain(`${SERVICE}SendTransaction`, scan.sendRequest(hex));
+  } catch {
+    throw { code: 'sync_chain_unreachable' };
   }
-  throw { code: 'sync_anchor_not_on_chain' };
+  try {
+    scan.parseSendResponse(body);
+  } catch {
+    throw { code: 'transaction_refused' };
+  }
+}
+
+/** The height of the block that holds the transaction, or `null` when it is not in a block. `txidText` is in display order. */
+export async function transactionHeight(scan, chain, txidText) {
+  let tx;
+  let latest;
+  try {
+    tx = await chain(`${SERVICE}GetTransaction`, scan.transactionRequest(txidText));
+    latest = await chain(`${SERVICE}GetLatestBlock`, scan.latestBlockRequest());
+  } catch {
+    throw { code: 'sync_chain_unreachable' };
+  }
+  let state;
+  try {
+    state = JSON.parse(scan.confirmation(tx, latest));
+  } catch {
+    throw { code: 'sync_chain_invalid' };
+  }
+  return state.state === 'confirmed' ? Number(state.height) : null;
+}
+
+/** The consensus branch of the next block (text, 8 hexadecimal digits) and the height of the tip, from `GetLightdInfo`. */
+export async function lightdInfo(chain) {
+  let body;
+  try {
+    body = await chain(`${SERVICE}GetLightdInfo`, framed(new Uint8Array()));
+  } catch {
+    throw { code: 'sync_chain_unreachable' };
+  }
+  const { status, message } = firstMessage(body);
+  if (status !== 0 || message === null) throw { code: 'sync_chain_invalid' };
+  const f = readFields(message);
+  const text = (b) => (b === undefined ? '' : new TextDecoder().decode(b));
+  return { branch: text(f[6]), height: Number(f[7] ?? 0n) };
+}
+
+// ---- the start of a round on a chain that already holds many coins ----
+
+/** The answer of `GetTreeState` at `height`, as it is (the scanner of the module reads it). */
+export async function treeStateBody(chain, height) {
+  try {
+    return await chain(`${SERVICE}GetTreeState`, treeStateRequest(height));
+  } catch {
+    throw { code: 'sync_chain_unreachable' };
+  }
 }

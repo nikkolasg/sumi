@@ -271,11 +271,11 @@ async function sha256(...parts) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', all));
 }
 
-function defaultCreateWorker(moduleUrl, wasmUrl, workerUrl, scan, seedFolder) {
+function defaultCreateWorker(moduleUrl, wasmUrl, workerUrl, scan, seedFolder, record) {
   return async (kind) => {
     const worker = new Worker(workerUrl ?? new URL('./worker.js', import.meta.url), { type: 'module' });
     // Only the wallet worker scans the chain.
-    return { worker, boot: { type: 'boot', module: moduleUrl, wasm: wasmUrl, ...(scan && kind === 'wallet' ? { scan, seedFolder } : {}) } };
+    return { worker, boot: { type: 'boot', module: moduleUrl, wasm: wasmUrl, ...(scan && kind === 'wallet' ? { scan, seedFolder, ...(record ? { record } : {}) } : {}) } };
   };
 }
 
@@ -285,7 +285,10 @@ export async function startDemo(opts) {
   const trustees = options.trustees ?? 4;
   const tickMs = opts.tickMs ?? 1000;
   const seed = opts.seed ?? null;
-  const createWorker = opts.createWorker ?? defaultCreateWorker(opts.moduleUrl, opts.wasmUrl, opts.workerUrl, seed && opts.scanUrl ? { module: opts.scanUrl, wasm: opts.scanWasmUrl } : null, seed?.folder);
+  // `shieldedFunding: {phrase, voters, confirmations}`: the visitor's shielded wallet pays the voters and the parties. The phrase goes
+  // to the wallet worker only, and the transparent funding from a phrase does not exist.
+  const shielded = opts.shieldedFunding ?? null;
+  const createWorker = opts.createWorker ?? defaultCreateWorker(opts.moduleUrl, opts.wasmUrl, opts.workerUrl, (seed || shielded) && opts.scanUrl ? { module: opts.scanUrl, wasm: opts.scanWasmUrl } : null, seed?.folder, (seed || shielded) && opts.recordUrl ? { module: opts.recordUrl, wasm: opts.recordWasmUrl } : null);
   // `chain` is `{kind: 'in-page', WasmChain}`, `{url}`, or a chain object (`request`, and for the simulated board `mine`).
   let chain = opts.chain;
   if (chain && chain.WasmChain) {
@@ -294,8 +297,10 @@ export async function startDemo(opts) {
     chain = urlChain(chain.url);
   }
   const isZcash = chain.kind === 'in-page' || chain.kind === 'url';
-  const mnemonic = opts.mnemonic ?? chain.phrase;
-  if (isZcash && !mnemonic) throw { code: 'MnemonicNeeded' };
+  // `shieldedFunding: {phrase, voters, confirmations}`: the visitor's shielded wallet pays the voters and the parties. The phrase goes
+  // to the wallet worker only, and the transparent funding from a phrase does not exist.
+  const mnemonic = shielded ? null : (opts.mnemonic ?? chain.phrase);
+  if (isZcash && !mnemonic && !shielded) throw { code: 'MnemonicNeeded' };
   const chainCounts = { requests: 0, byPath: {} };
   const entropy = opts.entropy ?? crypto.getRandomValues(new Uint8Array(32));
 
@@ -312,6 +317,29 @@ export async function startDemo(opts) {
   const channels = [];
   let globalSeq = 0;
   let closed = false;
+  // Every transaction of every party goes out as a `transaction` event: `data {party, kind, txid, height}`. The txid is in display
+  // order. `height` is null until the block of the transaction is known: a second event with the same txid carries the block.
+  const knownTx = new Map(); // txid -> {height, pending}
+  const report = ({ party, kind, txid, height = null }) => {
+    if (!txid) return;
+    const known = knownTx.get(txid);
+    if (known && (known.height !== null || height === null)) return;
+    knownTx.set(txid, { height });
+    for (const l of listeners) l({ seq: ++globalSeq, worker: -1, process: party, round_id: null, kind: 'transaction', height, data: { party, kind, txid, height } });
+    if (height === null) pendingTx.set(txid, { party, kind });
+    else pendingTx.delete(txid);
+  };
+  const pendingTx = new Map();
+  const ownTx = new Map();
+  const heightTimer = setInterval(async () => {
+    if (closed) return clearInterval(heightTimer);
+    for (const [txid, info] of [...pendingTx]) {
+      try {
+        const height = await walletChannel.call({ type: 'tx_height', txid });
+        if (height !== null && height !== undefined) report({ ...info, txid, height });
+      } catch { /* the chain did not answer: the next tick asks again */ }
+    }
+  }, 2000);
 
   const driver = {
     async route(m, from) {
@@ -350,6 +378,10 @@ export async function startDemo(opts) {
           demo.request('hub', 'POST', '/demo/events', [['content-type', 'application/json']], body).catch(() => {});
         }
         for (const l of listeners) l(event);
+        // The records that the clerks and the trustees post on Zcash.
+        // The parties write the identifier in the order that a block explorer uses (`Board::txid_text` in Rust).
+        if (e.kind === 'batch_root_posted') report({ party: e.process, kind: 'clerk record', txid: e.data?.txid });
+        if (e.kind === 'certificate_posted') for (const txid of e.data?.txids ?? []) report({ party: e.process, kind: 'trustee record', txid });
       }
     },
     tickError(error, from) {
@@ -358,6 +390,7 @@ export async function startDemo(opts) {
   };
 
   const snapshotHeights = new Map();
+  let lastConfigId = null;
   let lastSnapshotHeight = null;
   const tipOf = async () => {
     const h = await walletChannel.call({ type: 'tip' });
@@ -366,6 +399,7 @@ export async function startDemo(opts) {
   };
   let walletChannel = await spawn('wallet', 0);
   if (seed) await walletChannel.call({ type: 'seed_voters', voters: seed.voters.voters.map((v) => ({ name: v.name, fvk: v.fvk })) });
+  if (shielded) await walletChannel.call({ type: 'set_phrase', phrase: shielded.phrase });
   const split = opts.split
     ?? (await walletChannel.call({ type: 'wallet', fn: 'default_split', args: opts.workers
       ? [opts.workers + 2, trustees, opts.workers]
@@ -389,7 +423,8 @@ export async function startDemo(opts) {
   // The numbers of blocks of a round: the preset `demo` unless the page says otherwise (a preset name or the numbers).
   // A seeded chain gives the voters real coins. The hub tells the page the name of the module, and the weight of a voter is
   // the value of the unspent coins in the chain at the snapshot height.
-  const coins = seed ? { coins_module: opts.coinsModule ?? 'ironwood-notes-demo-1', unit: opts.unit ?? 100_000 } : {};
+  // On the testnet the amounts are 1000 times smaller than on the chain of the page, so a vote unit is 100 zatoshis there.
+  const coins = seed || shielded ? { coins_module: opts.coinsModule ?? 'ironwood-notes-demo-1', unit: opts.unit ?? (shielded ? 100 : 100_000) } : {};
   const base = { ...options, ...coins, timing: opts.timing ?? options.timing ?? 'demo', block_seconds: opts.blockSeconds ?? options.block_seconds ?? 1, suite: opts.suite ?? options.suite, chain: isZcash ? 'zcash' : 'sim', max_voters: opts.maxVoters ?? options.max_voters };
   const seeds = await Promise.all(split.map((_, i) => sha256(entropy, new Uint8Array([i]))));
   const publics = await Promise.all(channels.map((ch, i) => ch.call({ type: 'prepare', options: base, hosts: split[i], seed: seeds[i] })));
@@ -401,9 +436,22 @@ export async function startDemo(opts) {
   }
   await Promise.all(channels.map((ch, i) => ch.call({ type: 'finish', public: merged, seed: seeds[i] })));
   if (isZcash && chain.start) chain.start();
+  // The testnet path: the plan of the payment, and the result of the payment once it is done.
+  let paid = null;
+  let planCache = null;
+  const planOfPayment = async () => {
+    if (planCache) return planCache;
+    const hub = hostOf.get('hub');
+    const f = await hub.call({ type: 'funding_plan', public: merged, maxVoters: opts.maxVoters ?? 8 });
+    const voters = shielded.voters.map((v) => ({ name: v.name, zat: v.zat }));
+    const parties = f.parties.map((p) => ({ ...p, output_amount: f.output_amount, zat: p.outputs * f.output_amount }));
+    const transparentOutputs = f.parties.reduce((n, p) => n + p.outputs, 0);
+    const base = voters.reduce((n, v) => n + v.zat, 0) + parties.reduce((n, p) => n + p.zat, 0);
+    return (planCache = { voters, parties, base_zat: base, party_outputs: transparentOutputs, fee_zat: null, total_zat: null, exact: false });
+  };
   let funding = null;
   let payRequested = !opts.confirmFunding;
-  if (isZcash) {
+  if (isZcash && !shielded) {
     // The worker of the hub pays. The phrase goes to that worker only, and it stays there.
     const payer = hostOf.get('hub');
     funding = { ...(await payer.call({ type: 'fund_start', mnemonic, public: merged, maxVoters: opts.maxVoters ?? 8, seed: seeds[0] })), state: 'waiting', have: null, txid: null };
@@ -474,12 +522,17 @@ export async function startDemo(opts) {
       const ch = hostOf.get(party);
       if (!ch) throw { code: 'UnknownParty' };
       // With a seeded chain, the voters of a poll are the voters of the seed, and their weights come from their coins.
-      if (seed && party === 'hub' && method === 'POST' && path === '/admin/rounds') {
+      if ((seed || shielded) && party === 'hub' && method === 'POST' && path === '/admin/rounds') {
         const poll = JSON.parse(new TextDecoder().decode(body));
         const height = await tipOf();
         // Only the names and the public balances go to the hub. The spending keys stay in the wallet worker.
         poll.voters = [];
-        for (const v of seed.voters.voters) {
+        if (shielded) {
+          // The round starts at the block before the payment: the tree size there is the first position of the round.
+          if (!paid) throw { code: 'pay_not_done' };
+          poll.first_position = paid.first_position;
+        }
+        for (const v of seed ? seed.voters.voters : shielded.voters) {
           const found = await walletChannel.call({ type: 'sync', name: v.name, to: height });
           if (found.balance_zat > 0) poll.voters.push({ name: v.name, balance: found.balance_zat });
         }
@@ -487,6 +540,7 @@ export async function startDemo(opts) {
         if (r.status === 200) {
           const created = JSON.parse(new TextDecoder().decode(r.body));
           snapshotHeights.set(created.config_id, height);
+          lastConfigId = created.config_id;
         }
         return r;
       }
@@ -498,13 +552,88 @@ export async function startDemo(opts) {
      * The wallet of a voter of the seed reads the chain up to the snapshot height of the round (the height of the tip when the
      * poll was made, or the tip now when there is no poll). `onEvent` gets the events of `web/src/lib/walletSync.ts`.
      */
+    /**
+     * The voter records the ballot on Zcash without a clerk (document 3, Section 6): the wallet makes the ballot, gives the ballot
+     * and the leaf list to both clerks, builds one transaction that spends the coin of the voter, writes the batch root of the
+     * leaf list as its transparent outputs and returns the change to the voter, and sends it through the chain. `onEvent` gets
+     * `{step, done?, total?, height?}` with `ballot_proofs`, `sent_to_clerks`, `tx_proof` (`done` 0 then 1, `total` 1, `actions`),
+     * `sent` (`txid`) and `in_block` (`height`). The key of the voter stays in the wallet worker.
+     */
+    async castSelf(name, choices, onEvent = () => {}, configId = null) {
+      if (!seed && !shielded) throw { code: 'sync_key_rejected' };
+      const cid = configId ?? lastConfigId;
+      if (!cid) throw { code: 'self_cast_no_poll' };
+      const r = await this.request('hub', 'GET', `/admin/rounds/${cid}`);
+      const st = r.status === 200 ? JSON.parse(new TextDecoder().decode(r.body)) : null;
+      if (!st?.round_file || !st.round_id) throw { code: 'self_cast_round_not_ready' };
+      const hexBytes = (h) => Uint8Array.from(h.match(/../g).map((b) => parseInt(b, 16)));
+      const relay = (e) => {
+        onEvent(e);
+        if (e.step === 'sent') report({ party: name, kind: 'own record', txid: e.txid });
+        if (e.step === 'in_block') report({ party: name, kind: 'own record', txid: lastOwn.get(name), height: e.height });
+      };
+      const lastOwn = ownTx;
+      const wrapped = (e) => {
+        if (e.step === 'sent') ownTx.set(name, e.txid);
+        relay(e);
+      };
+      return walletChannel.call({ type: 'cast_self', name, roundFile: hexBytes(st.round_file), roundHex: st.round_id, choices }, wrapped);
+    },
+    /** Builds the prover of the Zcash transaction in the wallet worker, so that a later `castSelf` does not wait for it. */
+    async preparePayer() {
+      return walletChannel.call({ type: 'prepare_payer' });
+    },
+    /**
+     * The plan of the payment of the testnet path, before anything is sent: what each voter gets, what each party gets, the fee and
+     * the total that leaves the wallet. `{voters:[{name,zat}], parties:[{party,address,outputs,output_amount,zat}], base_zat,
+     * fee_zat, total_zat, exact}`. The fee depends on the notes that the payment spends, so `fee_zat` and `total_zat` are null and
+     * `exact` is false until `findFunds` has chosen the notes. After it, they are the numbers that will be paid.
+     */
+    async paymentPlan() {
+      return planOfPayment();
+    },
+    /**
+     * Finds the Ironwood and Orchard coins of the phrase, newest blocks first, until they cover the payment. `onEvent` gets
+     * `{kind:'range', from, to, part, parts}`, `{kind:'coin', value_zat, pool, height}` and `{kind:'done', balance_zat}`.
+     * Returns `{balance_zat, need_zat, enough, coins}`. The phrase is in the wallet worker only.
+     */
+    async findFunds(onEvent = () => {}) {
+      if (!shielded) throw { code: 'pay_no_phrase' };
+      const plan = await planOfPayment();
+      const r = await walletChannel.call({ type: 'find_funds', baseZat: plan.base_zat, partyOutputs: plan.party_outputs, voterCount: plan.voters.length }, onEvent);
+      // The fee is exact now: the notes are chosen. `paymentPlan()` gives the numbers that are paid.
+      if (r.fee_zat !== null) planCache = { ...plan, fee_zat: r.fee_zat, total_zat: r.total_zat, exact: true };
+      return r;
+    },
+    /**
+     * Pays five new voters and the parties with one shielded payment, after an explicit call. `onEvent` gets
+     * `{kind:'step', step:'prepare'|'prove'|'send'|'confirm'|'done', confirmed?}`, `{kind:'prove', event, actions}` and
+     * `{kind:'tx', txid, height, party}`. The new keys of the voters are made in the wallet worker and are shown nowhere.
+     */
+    async payVotersAndParties(onEvent = () => {}) {
+      if (!shielded) throw { code: 'pay_no_phrase' };
+      const plan = await planOfPayment();
+      if (!plan.exact) throw { code: 'pay_no_coins_chosen' };
+      const parties = [];
+      for (const p of plan.parties) for (let i = 0; i < p.outputs; i++) parties.push({ script: p.script, zat: p.output_amount });
+      const emit = (e) => {
+        onEvent(e);
+        if (e.kind === 'tx') report({ party: e.party, kind: 'payment', txid: e.txid, height: e.height });
+      };
+      const result = await walletChannel.call({ type: 'pay_voters_and_parties', voters: plan.voters, parties, confirmations: shielded.confirmations ?? 3 }, emit);
+      // The round starts at the block before the payment: the number of commitments there is the first position of the round.
+      const first_position = await hostOf.get('hub').call({ type: 'chain_tree_size', height: result.start_height });
+      paid = { ...result, first_position };
+      return paid;
+    },
     /** The anchor and the ordered nullifiers of the chain at the last block with the root `anchorHex`, for a verifier. */
-    async chainFacts(anchorHex) {
-      if (!seed) throw { code: 'sync_key_rejected' };
-      return walletChannel.call({ type: 'chain_facts', anchor: anchorHex });
+    async chainFacts(anchorHex, firstPosition = 0) {
+      if (!seed && !shielded) throw { code: 'sync_key_rejected' };
+      // The hub worker reads the chain with the Rust code that the native programs use.
+      return hostOf.get('hub').call({ type: 'chain_facts', anchor: anchorHex ?? null, firstPosition });
     },
     async syncWallet(name, onEvent = () => {}, configId = null) {
-      if (!seed) throw { code: 'sync_key_rejected' };
+      if (!seed && !shielded) throw { code: 'sync_key_rejected' };
       const to = (configId && snapshotHeights.get(configId)) ?? lastSnapshotHeight ?? undefined;
       return walletChannel.call({ type: 'sync', name, to }, onEvent);
     },

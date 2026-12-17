@@ -41,6 +41,22 @@ export function accept_round(round_file, signatures, confirmations, admin_keys, 
 }
 
 /**
+ * The anchor and the ordered nullifiers of the Ironwood pool, read from the chain source of this world with the code of the
+ * native programs (`sumi_board_zcash::ironwood`). `anchor` is the hexadecimal root of the round, or none for the tip. `first_position`
+ * is the start of the nullifier list (0 for the whole pool). A verifier calls this: it trusts no hub for the facts.
+ * @param {string | null | undefined} anchor
+ * @param {number} first_position
+ * @returns {{ height: number; anchor: string; nullifiers: string[]; first_position: number }}
+ */
+export function chain_facts(anchor, first_position) {
+    const val2 = +first_position;
+    var ptr0 = isLikeNone(anchor) ? 0 : passStringToWasm0(anchor, wasm.__wbindgen_export, wasm.__wbindgen_export2);
+    var len0 = WASM_VECTOR_LEN;
+    const ret = wasm.chain_facts(ptr0, len0, val2);
+    return ret;
+}
+
+/**
  * Makes `blocks` blocks on the chain of the page and returns the new tip. The world never does it.
  * @param {number} blocks
  * @returns {number}
@@ -92,6 +108,17 @@ export function chain_serve(method, path, headers, body) {
 export function chain_tip() {
     const ret = wasm.chain_tip();
     return ret >>> 0;
+}
+
+/**
+ * The number of commitments in the Ironwood tree after the block at `height`, read with the code of the native programs. The
+ * start of a round is this number for the block before the payment that makes the coins of the voters.
+ * @param {number} height
+ * @returns {Promise<number>}
+ */
+export function chain_tree_size(height) {
+    const ret = wasm.chain_tree_size(height);
+    return ret;
 }
 
 /**
@@ -269,6 +296,29 @@ export function fund_start(mnemonic, _public, max_voters, entropy) {
 export function fund_step() {
     const ret = wasm.fund_step();
     return ret;
+}
+
+/**
+ * What the parties need for a round of `max_voters` voters, as outputs that a payment makes. It needs no phrase and sends nothing:
+ * the visitor's shielded wallet pays these outputs (the funding of the testnet path).
+ * @param {PublicSetup} _public
+ * @param {number} max_voters
+ * @returns {{ record_fee: number; output_amount: number; parties: { party: string; address: string; script: string; outputs: number }[] }}
+ */
+export function funding_plan_for_parties(_public, max_voters) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        wasm.funding_plan_for_parties(retptr, _public, max_voters);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeFromExternrefTable0(r1);
+        }
+        return takeFromExternrefTable0(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
 }
 
 /**
@@ -609,6 +659,40 @@ export function restore(snapshot, entropy) {
     }
     const ret = wasm.restore(ptr0, len0, ptr1, len1);
     return ret;
+}
+
+/**
+ * The values of the record that a wallet posts over its own ballot (document 3, Section 6): the batch root, the body of
+ * `POST leaves`, and the two scripts of the transparent outputs.
+ * @param {Uint8Array | number[]} round_file
+ * @param {Uint8Array | number[]} ballot_hash
+ * @returns {SelfRecord}
+ */
+export function self_record(round_file, ballot_hash) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray8ToWasm0(round_file, wasm.__wbindgen_export);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray8ToWasm0(ballot_hash, wasm.__wbindgen_export);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_export3(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export3(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.self_record(retptr, ptr0, len0, ptr1, len1);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeFromExternrefTable0(r1);
+        }
+        return takeFromExternrefTable0(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
 }
 
 /**
@@ -1058,7 +1142,7 @@ function __wbg_get_imports() {
                     const a = state0.a;
                     state0.a = 0;
                     try {
-                        return __wasm_bindgen_func_elem_11266(a, state0.b, arg0, arg1);
+                        return __wasm_bindgen_func_elem_11348(a, state0.b, arg0, arg1);
                     } finally {
                         state0.a = a;
                     }
@@ -1169,8 +1253,8 @@ function __wbg_get_imports() {
             return ret;
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 4369, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_11249);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 4396, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, __wasm_bindgen_func_elem_11331);
             return ret;
         },
         __wbindgen_generic_0000000000000002: function(arg0) {
@@ -1220,14 +1304,14 @@ function __wbg_get_imports() {
     };
 }
 
-function __wasm_bindgen_func_elem_11266(arg0, arg1, arg2, arg3) {
-    wasm.__wasm_bindgen_func_elem_11266(arg0, arg1, arg2, arg3);
+function __wasm_bindgen_func_elem_11348(arg0, arg1, arg2, arg3) {
+    wasm.__wasm_bindgen_func_elem_11348(arg0, arg1, arg2, arg3);
 }
 
-function __wasm_bindgen_func_elem_11249(arg0, arg1, arg2) {
+function __wasm_bindgen_func_elem_11331(arg0, arg1, arg2) {
     try {
         const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
-        wasm.__wasm_bindgen_func_elem_11249(retptr, arg0, arg1, arg2);
+        wasm.__wasm_bindgen_func_elem_11331(retptr, arg0, arg1, arg2);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         if (r1) {
