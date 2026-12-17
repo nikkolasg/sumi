@@ -447,7 +447,9 @@ figcaption { font-size: .88rem; line-height: 1.5; color: var(--sumi-2); margin-t
 .cta-b { display: inline-block; background: var(--shu); color: #fff; text-decoration: none; padding: .7rem 1.5rem; border-radius: 5px; font-size: 1.05rem; }
 .cta-b:hover { filter: brightness(.94); }
 
-/* ---------- the demo link in the header ---------- */
-.demo-link { flex: none; margin-left: .4rem; background: var(--shu); color: #fff; text-decoration: none; padding: .4rem .9rem; border-radius: 4px; font-size: .92rem; white-space: nowrap; }
-.demo-link:hover { filter: brightness(.94); }
-@media (max-width: 640px) { .demo-link { margin-left: auto; padding: .4rem .7rem; } }
+/* ---------- the demo: an entry of the header beside the two sections ---------- */
+.sec-link { padding: .45rem .6rem; font: 400 .95rem/1.2 var(--serif); color: var(--sumi-3); text-decoration: none; border-radius: 3px; white-space: nowrap; }
+.sec-link:hover { color: var(--sumi); background: var(--washi-2); }
+/* On a narrow screen the sections are in the menu, so the demo keeps a link of its own at the right. */
+.demo-link { display: none; flex: none; margin-left: auto; background: var(--shu); color: #fff; text-decoration: none; padding: .4rem .7rem; border-radius: 4px; font-size: .92rem; white-space: nowrap; }
+@media (max-width: 860px) { .demo-link { display: block; } }

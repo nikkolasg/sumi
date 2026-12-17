@@ -326,7 +326,7 @@
   function buildSecs() {
     $('#secs').innerHTML = G.sections.filter(function (sec) { return !sec.hidden; }).map(function (sec) {
       return '<button type="button" class="sec" data-sec="' + sec.id + '" aria-expanded="false" aria-controls="panel">' + esc(sec.name) + '</button>';
-    }).join('');
+    }).join('') + '<a class="sec-link" href="demo/">The demo</a>';
     var f = story[0];
     $('#word').setAttribute('href', f.route); $('#word').setAttribute('data-go', f.key);
   }
